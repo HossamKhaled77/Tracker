@@ -337,10 +337,15 @@
               By default, data is stored only in your browser (<code class="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">localStorage</code>). Connect your own Google Sheet via Apps Script so every transaction syncs straight to your Google Drive—zero third-party servers.
             </p>
           </div>
-          <a href="https://docs.google.com/spreadsheets/d/1fPekt-bpJBb6ZDAj51V2VveRnTYk9gwhRE5TnT9wZVk/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium transition-colors shrink-0">
+          <a id="btnOpenSheet" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium transition-colors shrink-0">
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
             Open My Sheet
           </a>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Google Sheet link (optional, only used for the "Open My Sheet" button)</label>
+          <input id="sheetLinkInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../edit" class="w-full rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3.5 py-2 text-xs outline-none focus:border-zinc-400" />
         </div>
 
         <div class="space-y-2">
@@ -369,7 +374,7 @@
             <span class="text-[11px] text-zinc-400">Show script</span>
           </summary>
           <ol class="list-decimal list-inside space-y-1.5 text-zinc-600 dark:text-zinc-400 mt-3 mb-3">
-            <li>Open your Google Sheet above, then go to <strong>Extensions → Apps Script</strong>.</li>
+            <li>Open your Google Sheet, then go to <strong>Extensions → Apps Script</strong>.</li>
             <li>Replace the code with the script below and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
             <li>Copy the generated <code>https://script.google.com/macros/s/.../exec</code> URL and paste it above.</li>
           </ol>
@@ -520,6 +525,7 @@ function doPost(e) {
         isDemo: true,
         darkMode: false,
         sheetUrl: '',
+        sheetLink: '',
         gold21Price: 3750,
         accounts: [
           { id: 'acc_cash', name: 'Cash Wallet', type: 'cash', currency: 'EGP', balance: 3450, color: '#10b981' },
@@ -566,6 +572,7 @@ function doPost(e) {
         isDemo: false,
         darkMode: state ? state.darkMode : false,
         sheetUrl: state ? state.sheetUrl : '',
+        sheetLink: state ? (state.sheetLink || '') : '',
         gold21Price: 3750,
         accounts: [
           { id: 'acc_cash', name: 'Cash', type: 'cash', currency: 'EGP', balance: 0, color: '#10b981' },
@@ -965,6 +972,10 @@ function doPost(e) {
       if (tIcon) tIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
       document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemo);
       document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
+      document.getElementById('sheetLinkInput').value = state.sheetLink || '';
+      const openBtn = document.getElementById('btnOpenSheet');
+      openBtn.classList.toggle('hidden', !state.sheetLink);
+      if (state.sheetLink) openBtn.href = state.sheetLink;
       updateSyncStatus(state.sheetUrl ? 'Connected to your Google Sheet Web App' : 'Status: Storing locally in your browser.');
       renderNav();
       renderHome();
@@ -1515,8 +1526,15 @@ function doPost(e) {
         showToast('URL must start with https://script.google.com/', 'alert-circle');
         return;
       }
+      const link = (document.getElementById('sheetLinkInput').value || '').trim();
+      if (link && !link.startsWith('https://docs.google.com/spreadsheets/')) {
+        showToast('Sheet link must start with https://docs.google.com/spreadsheets/', 'alert-circle');
+        return;
+      }
       state.sheetUrl = url;
+      state.sheetLink = link;
       saveState();
+      renderAll();
       updateSyncStatus(url ? 'Google Sheet URL saved — click Push or Pull to sync' : 'Disconnected — storing locally only');
       showToast(url ? 'Sheet URL saved' : 'Sheet disconnected');
     });
