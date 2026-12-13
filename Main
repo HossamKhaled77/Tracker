@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Say Minimal — Private Expense & Sheet Sync</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .pulse-ring { animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen transition-colors duration-200 pb-24 md:pb-12">
+
+  <!-- Minimal Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#FAFAFA]/85 dark:bg-zinc-950/85 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center shrink-0">
+          <i data-lucide="audio-lines" class="w-4 h-4"></i>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">Say Minimal</h1>
+          <button id="btnSyncBadge" type="button" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors shrink-0">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="syncBadgeText">Local Only</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Segmented Nav -->
+      <nav class="hidden md:flex items-center gap-0.5 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200/60 dark:border-zinc-800" id="desktopNav">
+        <button data-tab="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Overview</button>
+        <button data-tab="analytics" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Analytics</button>
+        <button data-tab="ai" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Ask</button>
+        <button data-tab="wealth" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Wealth</button>
+        <button data-tab="privacy" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all">Sheet & SMS</button>
+      </nav>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnQuickAdd" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-medium transition-colors">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Add</span>
+        </button>
+        <button id="btnThemeToggle" title="Toggle theme" class="p-2 rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Demo Strip -->
+  <div id="demoBanner" class="hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60">
+    <div class="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-zinc-400"></i>
+        <span>Previewing sample data. Everything stays in your browser or your personal Google Sheet.</span>
+      </div>
+      <button id="btnStartFresh" class="text-xs font-medium text-zinc-900 dark:text-white underline underline-offset-4 hover:opacity-75">
+        Start clean
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-4xl mx-auto px-4 pt-7 space-y-6">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-home" class="tab-panel space-y-6">
+      <!-- Minimal KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Total Balance</div>
+          <div id="kpiBalance" class="text-xl sm:text-2xl font-semibold tracking-tight num mt-1.5">0 EGP</div>
+          <div id="kpiAccountsCount" class="text-[11px] text-zinc-400 mt-1">0 accounts</div>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Spent This Month</div>
+          <div id="kpiExpense" class="text-xl sm:text-2xl font-semibold tracking-tight num mt-1.5">0 EGP</div>
+          <div id="kpiBudgetPct" class="text-[11px] text-zinc-400 mt-1">0% of budget</div>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Income</div>
+          <div id="kpiIncome" class="text-xl sm:text-2xl font-semibold tracking-tight num text-emerald-600 dark:text-emerald-400 mt-1.5">0 EGP</div>
+          <div id="kpiIncomeCount" class="text-[11px] text-zinc-400 mt-1">0 entries</div>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 font-medium">Net Saved</div>
+          <div id="kpiNet" class="text-xl sm:text-2xl font-semibold tracking-tight num mt-1.5">0 EGP</div>
+          <div id="kpiSavingsRate" class="text-[11px] text-zinc-400 mt-1">Savings rate</div>
+        </div>
+      </div>
+
+      <!-- Minimal Command / Voice Bar -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 sm:p-5 border border-zinc-200/80 dark:border-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Quick Log</span>
+            <span class="text-[11px] text-zinc-400">• Speak or type naturally</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="voiceLang" class="text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 rounded-lg px-2 py-1 font-medium outline-none">
+              <option value="en-US">EN</option>
+              <option value="ar-EG">AR</option>
+            </select>
+            <button id="btnOpenSmsQuick" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium flex items-center gap-1 transition-colors">
+              <i data-lucide="message-square-text" class="w-3 h-3"></i>
+              Paste SMS
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnVoiceMic" type="button" title="Voice input" class="w-11 h-11 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0 transition-all">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <input id="smartInput" type="text" placeholder='Try "180 fuel cash" or "265 Talabat CIB" or "earned 4500 freelance"' class="flex-1 h-11 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3.5 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors" />
+          <button id="btnSmartSave" type="button" class="px-4 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-medium text-sm shrink-0 transition-colors">
+            Log
+          </button>
+        </div>
+
+        <!-- Live Parsed Preview -->
+        <div id="smartPreview" class="hidden mt-3 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5" id="smartPreviewBadges"></div>
+          <span class="text-zinc-400 text-[11px]">Press Enter to save</span>
+        </div>
+
+        <!-- Subtle Example Chips -->
+        <div class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="180 fuel cash">180 fuel cash</button>
+          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="265 Talabat CIB">265 Talabat CIB</button>
+          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="120 Starbucks Vodafone Cash">120 Starbucks Vodafone Cash</button>
+          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="earned 4500 freelance InstaPay">earned 4500 freelance</button>
+        </div>
+      </div>
+
+      <!-- Minimal Transactions Feed -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold">Transactions</h2>
+            <span id="txCountBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 num">0</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-none">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="txSearch" type="text" placeholder="Search..." class="w-full sm:w-40 pl-8 pr-3 py-1.5 text-xs rounded-lg bg-zinc-100 dark:bg-zinc-800 outline-none focus:ring-1 focus:ring-zinc-400" />
+            </div>
+            <select id="txFilterCat" class="text-xs rounded-lg bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1.5 font-medium outline-none">
+              <option value="all">All categories</option>
+            </select>
+            <select id="txFilterAcc" class="text-xs rounded-lg bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1.5 font-medium outline-none">
+              <option value="all">All accounts</option>
+            </select>
+          </div>
+        </div>
+        <div id="txList" class="divide-y divide-zinc-100 dark:divide-zinc-800/80 max-h-[500px] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANALYTICS & BUDGETS ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold">Spending by Category</h3>
+            <span class="text-[11px] text-zinc-400">This month</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chartCategory"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold">Daily Spending</h3>
+            <span class="text-[11px] text-zinc-400">Last 10 days (EGP)</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chartDaily"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-semibold">Monthly Budgets</h3>
+              <p class="text-xs text-zinc-400 mt-0.5">Alerts when reaching 80% or exceeding limits</p>
+            </div>
+            <button id="btnEditBudgets" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors">
+              Edit limits
+            </button>
+          </div>
+          <div id="budgetsContainer" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+          <h3 class="text-sm font-semibold mb-4">Top Places</h3>
+          <div id="topMerchantsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ASK YOUR MONEY (LOCAL) ==================== -->
+    <section id="tab-ai" class="tab-panel hidden">
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 overflow-hidden flex flex-col h-[70vh] min-h-[460px]">
+        <div class="px-5 py-3.5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-semibold">Ask Your Money</h3>
+            <p class="text-[11px] text-zinc-400">100% on-device answers — zero external AI calls</p>
+          </div>
+          <button id="btnClearChat" class="text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-white font-medium">Clear</button>
+        </div>
+
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <div class="px-4 py-2.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" class="ai-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors" data-q="How much did I spend on food?">Food spend?</button>
+          <button type="button" class="ai-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors" data-q="Where does most of my money go?">Top category?</button>
+          <button type="button" class="ai-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors" data-q="How is my budget looking?">Budget status</button>
+          <button type="button" class="ai-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors" data-q="Roast my spending">Roast me</button>
+          <button type="button" class="ai-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors" data-q="What are my monthly subscriptions?">Subscriptions</button>
+          <button type="button" class="ai-chip shrink-0 text-xs px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 font-medium transition-colors" data-q="What is my net worth?">Net worth</button>
+        </div>
+
+        <form id="chatForm" class="p-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-2">
+          <input id="chatInput" type="text" placeholder="Ask anything about your spending, budget, or net worth..." class="flex-1 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3.5 py-2.5 text-sm outline-none focus:border-zinc-400" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white font-medium text-sm transition-colors">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ACCOUNTS & WEALTH ==================== -->
+    <section id="tab-wealth" class="tab-panel hidden space-y-5">
+      <div class="bg-zinc-900 dark:bg-zinc-900 rounded-2xl p-6 text-white border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs text-zinc-400 font-medium">Total Net Worth</span>
+          <div id="netWorthTotal" class="text-3xl sm:text-4xl font-semibold tracking-tight num mt-1">0 EGP</div>
+          <div id="netWorthBreakdown" class="text-xs text-zinc-400 mt-1.5">Accounts: 0 EGP • Assets: 0 EGP</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnOpenTransfer" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium flex items-center gap-1.5 transition-colors">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+            Transfer
+          </button>
+          <button id="btnAddAccount" class="px-3.5 py-2 rounded-xl bg-white text-zinc-900 hover:bg-zinc-200 text-xs font-medium flex items-center gap-1.5 transition-colors">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Account
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Accounts & Wallets</h3>
+        <div id="accountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold">Gold & Assets</h3>
+            <button id="btnAddAsset" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 font-medium">+ Add</button>
+          </div>
+          <div class="mb-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-2 text-xs">
+            <span class="text-zinc-500">21K Gold price / gram</span>
+            <div class="flex items-center gap-1.5">
+              <input id="gold21PriceInput" type="number" min="1" class="w-24 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 font-semibold num text-center" />
+              <span class="text-zinc-400">EGP</span>
+            </div>
+          </div>
+          <div id="assetsList" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold">Savings Goals</h3>
+              <button id="btnAddGoal" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 font-medium">+ Goal</button>
+            </div>
+            <div id="goalsList" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold">Recurring Subscriptions</h3>
+              <button id="btnAddSub" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 font-medium">+ Sub</button>
+            </div>
+            <div id="subsList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GOOGLE SHEETS SYNC, SMS & PRIVACY ==================== -->
+    <section id="tab-privacy" class="tab-panel hidden space-y-5">
+      <!-- Google Sheets Database Connection -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+              <h3 class="text-sm font-semibold">Google Sheets Personal Database</h3>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">
+              By default, data is stored only in your browser (<code class="px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">localStorage</code>). Connect your own Google Sheet via Apps Script so every transaction syncs straight to your Google Drive—zero third-party servers.
+            </p>
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/1fPekt-bpJBb6ZDAj51V2VveRnTYk9gwhRE5TnT9wZVk/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium transition-colors shrink-0">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            Open My Sheet
+          </a>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-medium text-zinc-600 dark:text-zinc-300">Apps Script Web App URL</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="sheetUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3.5 py-2 text-xs outline-none focus:border-zinc-400" />
+            <div class="flex gap-2">
+              <button id="btnSaveSheetUrl" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white text-xs font-medium transition-colors">Save URL</button>
+              <button id="btnPushSheet" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center gap-1 transition-colors">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                Push
+              </button>
+              <button id="btnPullSheet" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-medium flex items-center gap-1 transition-colors">
+                <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                Pull
+              </button>
+            </div>
+          </div>
+          <div id="sheetSyncStatus" class="text-[11px] text-zinc-500">Status: Storing locally in your browser.</div>
+        </div>
+
+        <!-- Collapsible 3-step Apps Script Setup -->
+        <details class="rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 p-3.5 text-xs">
+          <summary class="font-semibold cursor-pointer select-none flex items-center justify-between">
+            <span>How to connect your Google Sheet in 60 seconds</span>
+            <span class="text-[11px] text-zinc-400">Show script</span>
+          </summary>
+          <ol class="list-decimal list-inside space-y-1.5 text-zinc-600 dark:text-zinc-400 mt-3 mb-3">
+            <li>Open your Google Sheet above, then go to <strong>Extensions → Apps Script</strong>.</li>
+            <li>Replace the code with the script below and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
+            <li>Copy the generated <code>https://script.google.com/macros/s/.../exec</code> URL and paste it above.</li>
+          </ol>
+          <div class="relative">
+            <pre id="appsScriptCode" class="p-3 rounded-lg bg-zinc-900 text-zinc-100 text-[11px] overflow-x-auto leading-relaxed">function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Transactions');
+  const rows = sheet.getDataRange().getValues();
+  const headers = rows.shift() || [];
+  const data = rows.filter(r => r[0]).map(r => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = r[i]);
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, transactions: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const payload = JSON.parse(e.postData.contents);
+  const sheet = ss.getSheetByName('Transactions');
+  if (payload.action === 'sync_all' && Array.isArray(payload.transactions)) {
+    sheet.clearContents();
+    sheet.appendRow(['id','date','type','amount','currency','category','account','merchant','note']);
+    payload.transactions.forEach(t => {
+      sheet.appendRow([t.id, t.date, t.type, t.amount, t.currency, t.category, t.account, t.merchant, t.note]);
+    });
+  } else if (payload.transaction) {
+    const t = payload.transaction;
+    sheet.appendRow([t.id, t.date, t.type, t.amount, t.currency, t.category, t.account, t.merchant, t.note]);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            <button id="btnCopyScript" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-medium">Copy</button>
+          </div>
+        </details>
+      </div>
+
+      <!-- Bank SMS Parser -->
+      <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold">Local Bank SMS Parser</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Paste one or more SMS alerts (CIB, NBE, Vodafone Cash, InstaPay) — parsed 100% on-device</p>
+          </div>
+          <button id="btnInsertSampleSms" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 font-medium">Load sample</button>
+        </div>
+        <textarea id="smsTextarea" rows="3" placeholder="Paste bank SMS messages here (one per line)..." class="w-full rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-xs outline-none focus:border-zinc-400"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btnParseSms" type="button" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:text-zinc-900 text-white text-xs font-medium">Parse SMS</button>
+          <span id="smsParseStatus" class="text-xs text-zinc-400"></span>
+        </div>
+        <div id="smsParsedPreview" class="hidden space-y-2 pt-2 border-t border-zinc-100 dark:border-zinc-800"></div>
+      </div>
+
+      <!-- Backup & Reset -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 space-y-3">
+          <h3 class="text-sm font-semibold">Backup & Export</h3>
+          <p class="text-xs text-zinc-400">Download your full JSON backup or export transactions as CSV for Sheets/Excel.</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnExportJson" class="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium">Export JSON</button>
+            <label class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-medium cursor-pointer">
+              Import JSON
+              <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btnExportCsv" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-medium">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 space-y-3">
+          <h3 class="text-sm font-semibold text-rose-600 dark:text-rose-400">Local Storage Control</h3>
+          <p class="text-xs text-zinc-400">Wipe local browser data to start fresh, or reload sample data for testing.</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnClearAllData" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium">Clear All Data</button>
+            <button id="btnRestoreDemo" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-medium">Load Sample</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 px-2 py-1.5" id="mobileNav">
+    <div class="grid grid-cols-5 gap-1">
+      <button data-tab="home" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium">
+        <i data-lucide="home" class="w-4 h-4"></i><span>Overview</span>
+      </button>
+      <button data-tab="analytics" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium">
+        <i data-lucide="pie-chart" class="w-4 h-4"></i><span>Analytics</span>
+      </button>
+      <button data-tab="ai" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium">
+        <i data-lucide="sparkles" class="w-4 h-4"></i><span>Ask</span>
+      </button>
+      <button data-tab="wealth" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium">
+        <i data-lucide="landmark" class="w-4 h-4"></i><span>Wealth</span>
+      </button>
+      <button data-tab="privacy" class="mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium">
+        <i data-lucide="sheet" class="w-4 h-4"></i><span>Sheet</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalBox" class="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-semibold text-sm"></h3>
+        <button id="modalClose" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 max-h-[75vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastInner" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-medium shadow-lg flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'say_minimal_private_v2';
+
+    const CATEGORIES = [
+      { id: 'food', name: 'Food & Dining', icon: 'utensils', color: '#f97316', keywords: ['food', 'coffee', 'lunch', 'dinner', 'breakfast', 'restaurant', 'cafe', 'grocery', 'talabat', 'starbucks', 'carrefour', 'أكل', 'اكل', 'مطعم', 'طلبات', 'قهوة', 'ستاربكس', 'كارفور'] },
+      { id: 'transport', name: 'Transport & Fuel', icon: 'car', color: '#3b82f6', keywords: ['fuel', 'gas', 'uber', 'careem', 'indrive', 'taxi', 'metro', 'parking', 'transport', 'car', 'بنزين', 'مواصلات', 'أوبر', 'اوبر'] },
+      { id: 'bills', name: 'Bills & Subs', icon: 'zap', color: '#8b5cf6', keywords: ['bill', 'internet', 'electricity', 'water', 'rent', 'subscription', 'netflix', 'spotify', 'gym', 'we', 'vodafone', 'فاتورة', 'نت', 'كهرباء', 'اشتراك'] },
+      { id: 'shopping', name: 'Shopping', icon: 'shopping-bag', color: '#ec4899', keywords: ['shopping', 'clothes', 'shoes', 'amazon', 'noon', 'mall', 'gift', 'electronics', 'تسوق', 'ملابس', 'أمازون'] },
+      { id: 'health', name: 'Health', icon: 'heart-pulse', color: '#ef4444', keywords: ['pharmacy', 'doctor', 'health', 'medicine', 'clinic', 'hospital', 'ezaby', 'صيدلية', 'دواء', 'دكتور'] },
+      { id: 'entertainment', name: 'Leisure', icon: 'gamepad-2', color: '#14b8a6', keywords: ['cinema', 'movie', 'travel', 'hotel', 'game', 'fun', 'outing', 'سينما', 'خروجة', 'سفر'] },
+      { id: 'salary', name: 'Income', icon: 'banknote', color: '#10b981', keywords: ['salary', 'income', 'freelance', 'earned', 'received', 'bonus', 'deposit', 'refund', 'مرتب', 'قبضت', 'فريلانس', 'إيداع'] },
+      { id: 'other', name: 'Other', icon: 'package', color: '#71717a', keywords: [] }
+    ];
+
+    const CURRENCY_RATES = { EGP: 1, USD: 49.5, EUR: 53.2, SAR: 13.2 };
+
+    function todayISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function createDemoState() {
+      return {
+        isDemo: true,
+        darkMode: false,
+        sheetUrl: '',
+        gold21Price: 3750,
+        accounts: [
+          { id: 'acc_cash', name: 'Cash Wallet', type: 'cash', currency: 'EGP', balance: 3450, color: '#10b981' },
+          { id: 'acc_cib', name: 'CIB Bank', type: 'bank', currency: 'EGP', balance: 28600, color: '#2563eb' },
+          { id: 'acc_vfcash', name: 'Vodafone Cash', type: 'wallet', currency: 'EGP', balance: 4200, color: '#dc2626' },
+          { id: 'acc_instapay', name: 'InstaPay (NBE)', type: 'bank', currency: 'EGP', balance: 15800, color: '#059669' },
+          { id: 'acc_usd', name: 'USD Account', type: 'bank', currency: 'USD', balance: 450, color: '#4f46e5' }
+        ],
+        transactions: [
+          { id: 't1', type: 'income', amount: 22000, currency: 'EGP', category: 'salary', accountId: 'acc_cib', merchant: 'Monthly Salary', note: 'Direct deposit', date: todayISO(-10) },
+          { id: 't2', type: 'expense', amount: 340, currency: 'EGP', category: 'food', accountId: 'acc_cib', merchant: 'Talabat', note: 'Office lunch', date: todayISO(0) },
+          { id: 't3', type: 'expense', amount: 250, currency: 'EGP', category: 'transport', accountId: 'acc_cash', merchant: 'Wataniya Fuel', note: 'Gas refill', date: todayISO(0) },
+          { id: 't4', type: 'expense', amount: 125, currency: 'EGP', category: 'food', accountId: 'acc_vfcash', merchant: 'Starbucks', note: 'Morning coffee', date: todayISO(-1) },
+          { id: 't5', type: 'expense', amount: 1450, currency: 'EGP', category: 'food', accountId: 'acc_cib', merchant: 'Carrefour', note: 'Weekly groceries', date: todayISO(-2) },
+          { id: 't6', type: 'expense', amount: 420, currency: 'EGP', category: 'bills', accountId: 'acc_instapay', merchant: 'WE Internet', note: 'Home fiber plan', date: todayISO(-3) },
+          { id: 't7', type: 'expense', amount: 185, currency: 'EGP', category: 'transport', accountId: 'acc_cib', merchant: 'Uber', note: 'Downtown ride', date: todayISO(-3) },
+          { id: 't8', type: 'expense', amount: 1200, currency: 'EGP', category: 'shopping', accountId: 'acc_cib', merchant: 'Amazon Egypt', note: 'USB-C charger & earbuds', date: todayISO(-4) },
+          { id: 't9', type: 'expense', amount: 310, currency: 'EGP', category: 'health', accountId: 'acc_cash', merchant: 'El Ezaby Pharmacy', note: 'Vitamins', date: todayISO(-5) },
+          { id: 't10', type: 'income', amount: 4500, currency: 'EGP', category: 'salary', accountId: 'acc_instapay', merchant: 'Freelance Project', note: 'UI design milestone', date: todayISO(-6) },
+          { id: 't11', type: 'expense', amount: 650, currency: 'EGP', category: 'entertainment', accountId: 'acc_cash', merchant: 'VOX Cinema', note: 'Weekend movie', date: todayISO(-7) },
+          { id: 't12', type: 'expense', amount: 290, currency: 'EGP', category: 'food', accountId: 'acc_cib', merchant: 'Talabat', note: 'Late dinner', date: todayISO(-8) }
+        ],
+        budgets: { food: 4000, transport: 1500, bills: 2500, shopping: 2000, health: 1000, entertainment: 1500, other: 1000 },
+        assets: [
+          { id: 'as1', name: '24K Gold Bullion', kind: 'gold24', qty: 10, valueEgp: 0 },
+          { id: 'as2', name: '21K Gold Coins', kind: 'gold21', qty: 8, valueEgp: 0 },
+          { id: 'as3', name: 'NBE Savings Certificate', kind: 'fixed', qty: 1, valueEgp: 100000 }
+        ],
+        goals: [
+          { id: 'g1', name: 'Emergency Fund', target: 60000, saved: 28000 },
+          { id: 'g2', name: 'New Work Laptop', target: 45000, saved: 19500 }
+        ],
+        subscriptions: [
+          { id: 's1', name: 'Netflix', amount: 165, day: 15 },
+          { id: 's2', name: 'Spotify', amount: 70, day: 5 },
+          { id: 's3', name: 'Gym Membership', amount: 850, day: 1 },
+          { id: 's4', name: 'WE Home Internet', amount: 420, day: 10 }
+        ]
+      };
+    }
+
+    function createEmptyState() {
+      return {
+        isDemo: false,
+        darkMode: state ? state.darkMode : false,
+        sheetUrl: state ? state.sheetUrl : '',
+        gold21Price: 3750,
+        accounts: [
+          { id: 'acc_cash', name: 'Cash', type: 'cash', currency: 'EGP', balance: 0, color: '#10b981' },
+          { id: 'acc_bank', name: 'Bank Account', type: 'bank', currency: 'EGP', balance: 0, color: '#2563eb' }
+        ],
+        transactions: [],
+        budgets: { food: 3000, transport: 1200, bills: 2000, shopping: 1500, health: 800, entertainment: 1000, other: 1000 },
+        assets: [],
+        goals: [],
+        subscriptions: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) return parsed;
+        }
+      } catch (e) {}
+      return createDemoState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let activeTab = 'home';
+    let chartCategoryInst = null;
+    let chartDailyInst = null;
+    let chatHistory = [
+      { role: 'bot', text: 'Ask me anything about your spending, budget, subscriptions, or net worth. Everything is computed locally in your browser.' }
+    ];
+
+    // ==================== HELPERS ====================
+    function fmt(n, currency = 'EGP') {
+      const val = Number.isFinite(n) ? Math.round(n) : 0;
+      const str = val.toLocaleString('en-US');
+      if (currency === 'USD') return `$${str}`;
+      if (currency === 'EUR') return `€${str}`;
+      return `${str} ${currency}`;
+    }
+
+    function toEGP(amount, currency = 'EGP') {
+      return (Number(amount) || 0) * (CURRENCY_RATES[currency] || 1);
+    }
+
+    function getCat(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+    }
+
+    function getAcc(id) {
+      return state.accounts.find(a => a.id === id) || state.accounts[0] || { id: 'none', name: 'Cash', currency: 'EGP' };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function showToast(msg, icon = 'check') {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
+      inner.innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      lucide.createIcons({ nodes: [inner] });
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // ==================== GOOGLE SHEETS SYNC ====================
+    async function syncSingleTransactionToSheet(tx) {
+      if (!state.sheetUrl) return;
+      try {
+        const accName = getAcc(tx.accountId).name;
+        await fetch(state.sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'append', transaction: { ...tx, account: accName } })
+        });
+        updateSyncStatus('Synced latest entry to Google Sheet');
+      } catch (err) {
+        updateSyncStatus('Saved locally (Sheet sync offline)');
+      }
+    }
+
+    async function pushAllToSheet() {
+      if (!state.sheetUrl) {
+        showToast('Paste your Apps Script Web App URL first', 'alert-circle');
+        return;
+      }
+      updateSyncStatus('Pushing transactions to your Google Sheet...');
+      try {
+        const rows = state.transactions.map(t => ({ ...t, account: getAcc(t.accountId).name }));
+        await fetch(state.sheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync_all', transactions: rows })
+        });
+        updateSyncStatus(`Pushed ${rows.length} transactions to Google Sheet`);
+        showToast('Pushed to Google Sheet');
+      } catch (err) {
+        updateSyncStatus('Push failed — check your Apps Script URL and permissions');
+        showToast('Could not reach Google Sheet URL', 'alert-circle');
+      }
+    }
+
+    async function pullFromSheet() {
+      if (!state.sheetUrl) {
+        showToast('Paste your Apps Script Web App URL first', 'alert-circle');
+        return;
+      }
+      updateSyncStatus('Pulling transactions from your Google Sheet...');
+      try {
+        const res = await fetch(state.sheetUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.transactions)) throw new Error('Invalid format');
+        state.isDemo = false;
+        state.transactions = data.transactions.map(r => {
+          const acc = state.accounts.find(a => a.name.toLowerCase() === String(r.account || '').toLowerCase()) || state.accounts[0];
+          return {
+            id: String(r.id || uid('tx')),
+            date: String(r.date || todayISO(0)).slice(0, 10),
+            type: r.type === 'income' ? 'income' : 'expense',
+            amount: Number(r.amount) || 0,
+            currency: r.currency || 'EGP',
+            category: r.category || 'other',
+            accountId: acc.id,
+            merchant: String(r.merchant || 'Transaction'),
+            note: String(r.note || '')
+          };
+        });
+        saveState();
+        renderAll();
+        updateSyncStatus(`Pulled ${state.transactions.length} transactions from Google Sheet`);
+        showToast('Synced from Google Sheet');
+      } catch (err) {
+        updateSyncStatus('Pull failed — verify Web App access is set to "Anyone"');
+        showToast('Could not read from Google Sheet', 'alert-circle');
+      }
+    }
+
+    function updateSyncStatus(msg) {
+      const el = document.getElementById('sheetSyncStatus');
+      if (el) el.textContent = msg;
+      const badge = document.getElementById('syncBadgeText');
+      const dot = document.getElementById('syncDot');
+      if (state.sheetUrl) {
+        badge.textContent = 'Sheet Linked';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else {
+        badge.textContent = 'Local Only';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-400';
+      }
+    }
+
+    // ==================== PARSERS ====================
+    function normalizeArabicDigits(str) {
+      const ar = '٠١٢٣٤٥٦٧٨٩';
+      return str.replace(/[٠-٩]/g, d => String(ar.indexOf(d)));
+    }
+
+    function parseNaturalExpense(rawText) {
+      const text = normalizeArabicDigits(rawText || '').trim();
+      if (!text) return null;
+      const lower = text.toLowerCase();
+      const numMatch = text.match(/(\d+(?:[.,]\d+)?)/);
+      if (!numMatch) return null;
+      const amount = parseFloat(numMatch[1].replace(',', '.'));
+      if (!Number.isFinite(amount) || amount <= 0) return null;
+
+      let currency = 'EGP';
+      if (/\$|usd|dollar/i.test(lower)) currency = 'USD';
+      else if (/€|eur|euro/i.test(lower)) currency = 'EUR';
+      else if (/sar|riyal/i.test(lower)) currency = 'SAR';
+
+      const isIncome = /(salary|income|freelance|earned|received|deposit|bonus|refund|قبضت|مرتب|إيداع|فريلانس)/i.test(lower);
+      const type = isIncome ? 'income' : 'expense';
+
+      let category = isIncome ? 'salary' : 'other';
+      if (!isIncome) {
+        for (const cat of CATEGORIES) {
+          if (cat.id === 'salary' || cat.id === 'other') continue;
+          if (cat.keywords.some(k => lower.includes(k.toLowerCase()))) { category = cat.id; break; }
+        }
+      }
+
+      let accountId = state.accounts[0]?.id || 'acc_cash';
+      for (const acc of state.accounts) {
+        if (lower.includes(acc.name.toLowerCase())) { accountId = acc.id; break; }
+      }
+      if (/cib/i.test(lower)) { const f = state.accounts.find(a => /cib/i.test(a.name)); if (f) accountId = f.id; }
+      else if (/vodafone|فودافون/i.test(lower)) { const f = state.accounts.find(a => /vodafone/i.test(a.name)); if (f) accountId = f.id; }
+      else if (/instapay|nbe|إنستاباي/i.test(lower)) { const f = state.accounts.find(a => /instapay|nbe/i.test(a.name)); if (f) accountId = f.id; }
+      else if (/cash|كاش/i.test(lower)) { const f = state.accounts.find(a => a.type === 'cash'); if (f) accountId = f.id; }
+
+      let merchant = text
+        .replace(numMatch[0], '')
+        .replace(/\b(spent|paid|earned|received|egp|usd|eur|sar|on|for|at|from|in|cash|cib|vodafone|instapay|دفعت|صرفت|جنيه|كاش)\b/gi, '')
+        .replace(/\s+/g, ' ').trim();
+      if (!merchant || merchant.length < 2) merchant = getCat(category).name;
+
+      return { type, amount, currency, category, accountId, merchant, note: text, date: todayISO(0) };
+    }
+
+    function parseBankSmsLine(line) {
+      const text = normalizeArabicDigits(line).trim();
+      if (text.length < 8) return null;
+      const lower = text.toLowerCase();
+      const m = text.match(/(?:egp|usd|eur|sar|جنيه)\s*([\d,]+(?:\.\d+)?)/i) ||
+                text.match(/([\d,]+(?:\.\d+)?)\s*(?:egp|usd|eur|sar|جنيه)/i) ||
+                text.match(/(?:amount|for|مبلغ)\s*([\d,]+(?:\.\d+)?)/i);
+      if (!m) return null;
+      const amount = parseFloat(m[1].replace(/,/g, ''));
+      if (!Number.isFinite(amount) || amount <= 0) return null;
+
+      let currency = 'EGP';
+      if (/usd|\$/i.test(lower)) currency = 'USD';
+      else if (/eur|€/i.test(lower)) currency = 'EUR';
+      else if (/sar/i.test(lower)) currency = 'SAR';
+
+      const isIncome = /(credited|deposited|received|refund|إيداع|تم استلام)/i.test(lower);
+      const type = isIncome ? 'income' : 'expense';
+
+      let merchant = '';
+      const merchMatch = text.match(/(?:at|لدى|عند)\s+([A-Za-z0-9\u0600-\u06FF\s&.-]{2,32}?)(?:\s+(?:on|balance|egp|usd|\.)|$)/i);
+      if (merchMatch) merchant = merchMatch[1].trim();
+
+      let accountId = state.accounts[0]?.id || 'acc_cash';
+      if (/cib/i.test(lower)) accountId = (state.accounts.find(a => /cib/i.test(a.name)) || state.accounts[0]).id;
+      else if (/vodafone/i.test(lower)) accountId = (state.accounts.find(a => /vodafone/i.test(a.name)) || state.accounts[0]).id;
+      else if (/instapay|nbe/i.test(lower)) accountId = (state.accounts.find(a => /instapay|nbe/i.test(a.name)) || state.accounts[0]).id;
+
+      let category = isIncome ? 'salary' : 'other';
+      const searchStr = (merchant + ' ' + text).toLowerCase();
+      if (!isIncome) {
+        for (const cat of CATEGORIES) {
+          if (cat.id === 'salary' || cat.id === 'other') continue;
+          if (cat.keywords.some(k => searchStr.includes(k.toLowerCase()))) { category = cat.id; break; }
+        }
+      }
+      if (!merchant) merchant = isIncome ? 'Bank Deposit' : getCat(category).name;
+      return { type, amount, currency, category, accountId, merchant, note: `SMS: ${text.slice(0, 80)}`, date: todayISO(0) };
+    }
+
+    // ==================== MUTATIONS ====================
+    function addTransaction(tx) {
+      const acc = getAcc(tx.accountId);
+      const newTx = {
+        id: uid('tx'),
+        type: tx.type || 'expense',
+        amount: Number(tx.amount),
+        currency: tx.currency || acc.currency || 'EGP',
+        category: tx.category || 'other',
+        accountId: acc.id,
+        merchant: tx.merchant || getCat(tx.category).name,
+        note: tx.note || '',
+        date: tx.date || todayISO(0)
+      };
+      state.transactions.unshift(newTx);
+      const delta = newTx.currency === acc.currency ? newTx.amount : toEGP(newTx.amount, newTx.currency) / (CURRENCY_RATES[acc.currency] || 1);
+      if (newTx.type === 'expense') acc.balance -= delta;
+      else if (newTx.type === 'income') acc.balance += delta;
+      saveState();
+      renderAll();
+      if (state.sheetUrl) syncSingleTransactionToSheet(newTx);
+    }
+
+    function deleteTransaction(txId) {
+      const idx = state.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+      const acc = state.accounts.find(a => a.id === tx.accountId);
+      if (acc) {
+        const delta = tx.currency === acc.currency ? tx.amount : toEGP(tx.amount, tx.currency) / (CURRENCY_RATES[acc.currency] || 1);
+        if (tx.type === 'expense') acc.balance += delta;
+        else if (tx.type === 'income') acc.balance -= delta;
+      }
+      state.transactions.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Transaction deleted');
+    }
+
+    // ==================== ANALYTICS & LOCAL AI ====================
+    function calcAssetEgp(as) {
+      const p21 = Number(state.gold21Price) || 3750;
+      if (as.kind === 'gold21') return (Number(as.qty) || 0) * p21;
+      if (as.kind === 'gold24') return (Number(as.qty) || 0) * Math.round(p21 * (24 / 21));
+      if (as.kind === 'gold18') return (Number(as.qty) || 0) * Math.round(p21 * (18 / 21));
+      return Number(as.valueEgp) || 0;
+    }
+
+    function getMonthSummary() {
+      const nowYM = todayISO(0).slice(0, 7);
+      let expense = 0, income = 0, incomeCount = 0;
+      const byCategory = {}, byMerchant = {};
+      for (const tx of state.transactions) {
+        if (!tx.date.startsWith(nowYM)) continue;
+        const egp = toEGP(tx.amount, tx.currency);
+        if (tx.type === 'expense') {
+          expense += egp;
+          byCategory[tx.category] = (byCategory[tx.category] || 0) + egp;
+          const mKey = tx.merchant.trim();
+          if (!byMerchant[mKey]) byMerchant[mKey] = { name: mKey, total: 0, count: 0 };
+          byMerchant[mKey].total += egp;
+          byMerchant[mKey].count += 1;
+        } else if (tx.type === 'income') {
+          income += egp;
+          incomeCount += 1;
+        }
+      }
+      const totalAccountsEgp = state.accounts.reduce((sum, a) => sum + toEGP(a.balance, a.currency), 0);
+      const totalAssetsEgp = state.assets.reduce((sum, as) => sum + calcAssetEgp(as), 0);
+      const totalBudget = Object.values(state.budgets).reduce((s, v) => s + (Number(v) || 0), 0);
+      return {
+        expense, income, incomeCount, net: income - expense,
+        totalAccountsEgp, totalAssetsEgp, netWorth: totalAccountsEgp + totalAssetsEgp,
+        totalBudget, byCategory,
+        topMerchants: Object.values(byMerchant).sort((a, b) => b.total - a.total).slice(0, 6)
+      };
+    }
+
+    function answerLocalMoneyQuestion(q) {
+      const lower = q.toLowerCase();
+      const s = getMonthSummary();
+
+      if (/(roast|judge|criticize)/i.test(lower)) {
+        const sorted = Object.entries(s.byCategory).sort((a, b) => b[1] - a[1]);
+        if (!sorted.length) return 'No expenses logged this month yet — either you are ultra-disciplined or hiding the receipts.';
+        const [topId, topVal] = sorted[0];
+        const pct = s.expense > 0 ? Math.round((topVal / s.expense) * 100) : 0;
+        const topPlace = s.topMerchants[0];
+        return `Honest check:\n• You spent ${fmt(s.expense)} this month, and ${pct}% went to ${getCat(topId).name} (${fmt(topVal)}).\n${topPlace ? `• Your #1 merchant is ${topPlace.name} (${fmt(topPlace.total)} across ${topPlace.count} visits).` : ''}\n• Trimming ${getCat(topId).name} by 20% saves ${fmt(topVal * 0.2)} next month.`;
+      }
+
+      if (/(net worth|asset|gold|wealth)/i.test(lower)) {
+        return `Your current net worth is ${fmt(s.netWorth)}:\n• Accounts & Wallets: ${fmt(s.totalAccountsEgp)}\n• Gold & Assets: ${fmt(s.totalAssetsEgp)}`;
+      }
+
+      if (/(sub|recurring)/i.test(lower)) {
+        const total = state.subscriptions.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+        if (!state.subscriptions.length) return 'No monthly subscriptions tracked yet.';
+        return `Monthly subscriptions total ${fmt(total)} (${fmt(total * 12)}/year):\n` +
+          state.subscriptions.map(x => `• ${x.name}: ${fmt(x.amount)} (day ${x.day})`).join('\n');
+      }
+
+      if (/(budget|limit)/i.test(lower)) {
+        const lines = CATEGORIES.filter(c => c.id !== 'salary').map(c => {
+          const spent = s.byCategory[c.id] || 0;
+          const limit = state.budgets[c.id] || 0;
+          const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+          return `• ${c.name}: ${fmt(spent)} / ${fmt(limit)} (${pct}%)`;
+        });
+        return `Budget status (${fmt(s.expense)} of ${fmt(s.totalBudget)}):\n` + lines.join('\n');
+      }
+
+      if (/(where|most|top)/i.test(lower)) {
+        const sorted = Object.entries(s.byCategory).sort((a, b) => b[1] - a[1]);
+        if (!sorted.length) return 'No expenses recorded this month yet.';
+        return 'Top spending categories this month:\n' + sorted.slice(0, 4).map(([id, val]) => {
+          const pct = s.expense > 0 ? Math.round((val / s.expense) * 100) : 0;
+          return `• ${getCat(id).name}: ${fmt(val)} (${pct}%)`;
+        }).join('\n');
+      }
+
+      for (const cat of CATEGORIES) {
+        if (cat.id === 'salary') continue;
+        if (lower.includes(cat.name.toLowerCase()) || cat.keywords.some(k => lower.includes(k.toLowerCase()))) {
+          const spent = s.byCategory[cat.id] || 0;
+          const limit = state.budgets[cat.id] || 0;
+          const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+          return `You spent ${fmt(spent)} on ${cat.name} this month${limit > 0 ? ` (${pct}% of your ${fmt(limit)} budget, ${fmt(Math.max(0, limit - spent))} remaining).` : '.'}`;
+        }
+      }
+
+      const rate = s.income > 0 ? Math.round((s.net / s.income) * 100) : 0;
+      return `Monthly snapshot:\n• Income: ${fmt(s.income)}\n• Expenses: ${fmt(s.expense)}\n• Net Saved: ${fmt(s.net)}${s.income > 0 ? ` (${rate}%)` : ''}\n• Total Balance: ${fmt(s.totalAccountsEgp)}`;
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+      const tIcon = document.querySelector('#btnThemeToggle i');
+      if (tIcon) tIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+      document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
+      updateSyncStatus(state.sheetUrl ? 'Connected to your Google Sheet Web App' : 'Status: Storing locally in your browser.');
+      renderNav();
+      renderHome();
+      renderAnalytics();
+      renderWealth();
+      renderChat();
+      lucide.createIcons();
+    }
+
+    function renderNav() {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${activeTab}`));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === activeTab;
+        btn.className = `nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          active ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs' : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
+        }`;
+      });
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const active = btn.dataset.tab === activeTab;
+        btn.className = `mnav-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-[10px] font-medium ${
+          active ? 'text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-900' : 'text-zinc-400'
+        }`;
+      });
+    }
+
+    function renderHome() {
+      const s = getMonthSummary();
+      document.getElementById('kpiBalance').textContent = fmt(s.totalAccountsEgp);
+      document.getElementById('kpiAccountsCount').textContent = `${state.accounts.length} active accounts`;
+      document.getElementById('kpiExpense').textContent = fmt(s.expense);
+      const bPct = s.totalBudget > 0 ? Math.round((s.expense / s.totalBudget) * 100) : 0;
+      document.getElementById('kpiBudgetPct').textContent = `${bPct}% of ${fmt(s.totalBudget)}`;
+      document.getElementById('kpiIncome').textContent = fmt(s.income);
+      document.getElementById('kpiIncomeCount').textContent = `${s.incomeCount} entries`;
+      document.getElementById('kpiNet').textContent = fmt(s.net);
+      const sRate = s.income > 0 ? Math.round((s.net / s.income) * 100) : 0;
+      document.getElementById('kpiSavingsRate').textContent = s.income > 0 ? `${sRate}% saved` : 'Add income to track';
+
+      const catSel = document.getElementById('txFilterCat');
+      const prevCat = catSel.value;
+      catSel.innerHTML = `<option value="all">All categories</option>` + CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      catSel.value = prevCat || 'all';
+
+      const accSel = document.getElementById('txFilterAcc');
+      const prevAcc = accSel.value;
+      accSel.innerHTML = `<option value="all">All accounts</option>` + state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+      accSel.value = prevAcc || 'all';
+
+      renderTransactionsList();
+    }
+
+    function renderTransactionsList() {
+      const q = (document.getElementById('txSearch').value || '').trim().toLowerCase();
+      const catF = document.getElementById('txFilterCat').value;
+      const accF = document.getElementById('txFilterAcc').value;
+
+      const filtered = state.transactions.filter(tx => {
+        if (catF !== 'all' && tx.category !== catF) return false;
+        if (accF !== 'all' && tx.accountId !== accF) return false;
+        if (q && !(tx.merchant.toLowerCase().includes(q) || (tx.note || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('txCountBadge').textContent = filtered.length;
+      const list = document.getElementById('txList');
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="p-10 text-center text-zinc-400 text-xs">No transactions yet. Log one above to get started.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(tx => {
+        const cat = getCat(tx.category);
+        const acc = getAcc(tx.accountId);
+        const isInc = tx.type === 'income';
+        return `
+          <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/40 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-zinc-100 dark:bg-zinc-800" style="color:${cat.color}">
+                <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-medium text-sm truncate">${escapeHtml(tx.merchant)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 mt-0.5">
+                  <span>${cat.name}</span><span>•</span><span>${escapeHtml(acc.name)}</span><span>•</span><span class="num">${tx.date}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="font-semibold text-sm num ${isInc ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-900 dark:text-white'}">
+                ${isInc ? '+' : '-'}${fmt(tx.amount, tx.currency)}
+              </div>
+              <button data-del-tx="${tx.id}" title="Delete" class="p-1.5 rounded-lg text-zinc-300 hover:text-rose-500 transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+      lucide.createIcons({ nodes: [list] });
+    }
+
+    function renderAnalytics() {
+      const s = getMonthSummary();
+      const bWrap = document.getElementById('budgetsContainer');
+      bWrap.innerHTML = CATEGORIES.filter(c => c.id !== 'salary').map(cat => {
+        const spent = s.byCategory[cat.id] || 0;
+        const limit = Number(state.budgets[cat.id]) || 0;
+        const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+        const realPct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+        const barColor = realPct >= 100 ? 'bg-rose-500' : realPct >= 80 ? 'bg-amber-500' : 'bg-zinc-900 dark:bg-white';
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2 font-medium">
+                <span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>
+                <span>${cat.name}</span>
+              </div>
+              <div class="num text-zinc-500"><strong class="text-zinc-900 dark:text-white">${fmt(spent)}</strong> / ${fmt(limit)}</div>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const mWrap = document.getElementById('topMerchantsList');
+      mWrap.innerHTML = !s.topMerchants.length
+        ? `<p class="text-xs text-zinc-400 py-4 text-center">No spending data yet.</p>`
+        : s.topMerchants.map((m, i) => `
+          <div class="flex items-center justify-between gap-2 py-2 border-b border-zinc-100 dark:border-zinc-800/70 last:border-0 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-zinc-400 num font-medium">${i + 1}.</span>
+              <div class="truncate font-medium">${escapeHtml(m.name)} <span class="text-zinc-400 font-normal">(${m.count})</span></div>
+            </div>
+            <span class="font-semibold num shrink-0">${fmt(m.total)}</span>
+          </div>`).join('');
+
+      if (activeTab === 'analytics') renderCharts(s);
+    }
+
+    function renderCharts(s) {
+      const isDark = state.darkMode;
+      const textColor = isDark ? '#a1a1aa' : '#71717a';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+
+      const catEntries = Object.entries(s.byCategory).filter(([, v]) => v > 0);
+      const ctx1 = document.getElementById('chartCategory');
+      if (chartCategoryInst) chartCategoryInst.destroy();
+      chartCategoryInst = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: catEntries.length ? catEntries.map(([id]) => getCat(id).name) : ['No data'],
+          datasets: [{
+            data: catEntries.length ? catEntries.map(([, v]) => Math.round(v)) : [1],
+            backgroundColor: catEntries.length ? catEntries.map(([id]) => getCat(id).color) : ['#e4e4e7'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '72%',
+          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Inter', size: 11 }, boxWidth: 8, usePointStyle: true } } }
+        }
+      });
+
+      const days = [], vals = [];
+      for (let i = 9; i >= 0; i--) {
+        const dStr = todayISO(-i);
+        days.push(dStr.slice(5));
+        vals.push(Math.round(state.transactions.filter(t => t.type === 'expense' && t.date === dStr).reduce((acc, t) => acc + toEGP(t.amount, t.currency), 0)));
+      }
+      const ctx2 = document.getElementById('chartDaily');
+      if (chartDailyInst) chartDailyInst.destroy();
+      chartDailyInst = new Chart(ctx2, {
+        type: 'bar',
+        data: { labels: days, datasets: [{ data: vals, backgroundColor: isDark ? '#ffffff' : '#18181b', borderRadius: 6, barThickness: 16 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function renderWealth() {
+      const s = getMonthSummary();
+      document.getElementById('netWorthTotal').textContent = fmt(s.netWorth);
+      document.getElementById('netWorthBreakdown').textContent = `Accounts: ${fmt(s.totalAccountsEgp)} • Assets: ${fmt(s.totalAssetsEgp)}`;
+      document.getElementById('gold21PriceInput').value = state.gold21Price;
+
+      document.getElementById('accountsGrid').innerHTML = state.accounts.map(acc => `
+        <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full" style="background:${acc.color || '#10b981'}"></span>
+              <span class="text-xs font-medium text-zinc-600 dark:text-zinc-300">${escapeHtml(acc.name)}</span>
+            </div>
+            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 num">${acc.currency}</span>
+          </div>
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="text-lg font-semibold num">${fmt(acc.balance, acc.currency)}</div>
+              ${acc.currency !== 'EGP' ? `<div class="text-[11px] text-zinc-400 num">≈ ${fmt(toEGP(acc.balance, acc.currency))}</div>` : ''}
+            </div>
+            ${state.accounts.length > 1 ? `<button data-del-acc="${acc.id}" class="text-zinc-300 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>
+        </div>`).join('');
+
+      document.getElementById('assetsList').innerHTML = !state.assets.length
+        ? `<p class="text-xs text-zinc-400 text-center py-4">Add gold, certificates, or investments.</p>`
+        : state.assets.map(as => `
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/60 dark:border-zinc-800 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-medium">${escapeHtml(as.name)}</div>
+              <div class="text-[11px] text-zinc-400">${as.kind.startsWith('gold') ? `${as.qty}g (${as.kind.replace('gold', '')}K)` : 'Fixed Asset'}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold num">${fmt(calcAssetEgp(as))}</span>
+              <button data-del-asset="${as.id}" class="text-zinc-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`).join('');
+
+      document.getElementById('goalsList').innerHTML = !state.goals.length
+        ? `<p class="text-xs text-zinc-400 text-center py-3">No savings goals yet.</p>`
+        : state.goals.map(g => {
+          const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium">${escapeHtml(g.name)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button data-topup-goal="${g.id}" class="text-[11px] px-2 py-0.5 rounded bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">+ Add</button>
+                  <button data-del-goal="${g.id}" class="text-zinc-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-zinc-400 num"><span>${fmt(g.saved)} / ${fmt(g.target)}</span><span>${pct}%</span></div>
+            </div>`;
+        }).join('');
+
+      const totalSubs = state.subscriptions.reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+      document.getElementById('subsList').innerHTML = !state.subscriptions.length
+        ? `<p class="text-xs text-zinc-400 text-center py-3">No subscriptions yet.</p>`
+        : state.subscriptions.map(sub => `
+          <div class="flex items-center justify-between text-xs py-1.5 border-b border-zinc-100 dark:border-zinc-800/70 last:border-0">
+            <span>${escapeHtml(sub.name)} <span class="text-zinc-400">(day ${sub.day})</span></span>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold num">${fmt(sub.amount)}</span>
+              <button data-del-sub="${sub.id}" class="text-zinc-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`).join('') +
+          `<div class="pt-2 flex justify-between text-xs font-semibold"><span>Monthly Total</span><span class="num">${fmt(totalSubs)}</span></div>`;
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = chatHistory.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+            m.role === 'user' ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100'
+          }">${escapeHtml(m.text)}</div>
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ==================== MODALS ====================
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      lucide.createIcons({ nodes: [document.getElementById('modalBox')] });
+    }
+    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+
+    function openManualTxModal() {
+      const accOpts = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${a.currency})</option>`).join('');
+      const catOpts = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      openModal('New Transaction', `
+        <form id="formManualTx" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer"><input type="radio" name="txType" value="expense" checked class="peer hidden" /><div class="text-center py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 peer-checked:bg-zinc-900 peer-checked:text-white dark:peer-checked:bg-white dark:peer-checked:text-zinc-900 font-medium">Expense</div></label>
+            <label class="cursor-pointer"><input type="radio" name="txType" value="income" class="peer hidden" /><div class="text-center py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 font-medium">Income</div></label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-medium mb-1">Amount</label><input name="amount" type="number" step="0.01" min="0.01" required placeholder="150" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold outline-none" /></div>
+            <div><label class="block font-medium mb-1">Date</label><input name="date" type="date" value="${todayISO(0)}" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num outline-none" /></div>
+          </div>
+          <div><label class="block font-medium mb-1">Merchant / Note</label><input name="merchant" type="text" required placeholder="e.g. Starbucks, Salary..." class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 outline-none" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-medium mb-1">Category</label><select name="category" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 outline-none">${catOpts}</select></div>
+            <div><label class="block font-medium mb-1">Account</label><select name="accountId" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 outline-none">${accOpts}</select></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Save</button>
+        </form>`);
+      document.getElementById('formManualTx').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const acc = getAcc(fd.get('accountId'));
+        addTransaction({ type: fd.get('txType'), amount: parseFloat(fd.get('amount')), currency: acc.currency, category: fd.get('category'), accountId: acc.id, merchant: fd.get('merchant').trim(), date: fd.get('date') });
+        closeModal();
+        showToast('Transaction saved');
+      });
+    }
+
+    function openEditBudgetsModal() {
+      const rows = CATEGORIES.filter(c => c.id !== 'salary').map(c => `
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-xs font-medium">${c.name}</label>
+          <input type="number" min="0" name="b_${c.id}" value="${state.budgets[c.id] || 0}" class="w-28 rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 text-xs num font-semibold text-right outline-none" />
+        </div>`).join('');
+      openModal('Monthly Budget Limits (EGP)', `<form id="formBudgets" class="space-y-3">${rows}<button type="submit" class="w-full mt-2 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium text-xs">Save Limits</button></form>`);
+      document.getElementById('formBudgets').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        CATEGORIES.filter(c => c.id !== 'salary').forEach(c => { state.budgets[c.id] = Math.max(0, Number(fd.get(`b_${c.id}`)) || 0); });
+        saveState(); renderAll(); closeModal(); showToast('Budgets updated');
+      });
+    }
+
+    function openTransferModal() {
+      if (state.accounts.length < 2) { showToast('Add a second account first', 'info'); return; }
+      const opts = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${fmt(a.balance, a.currency)})</option>`).join('');
+      openModal('Transfer Between Accounts', `
+        <form id="formTransfer" class="space-y-3 text-xs">
+          <div><label class="block font-medium mb-1">From</label><select name="fromId" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2">${opts}</select></div>
+          <div><label class="block font-medium mb-1">To</label><select name="toId" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2">${opts}</select></div>
+          <div><label class="block font-medium mb-1">Amount</label><input name="amount" type="number" step="0.01" min="1" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Transfer</button>
+        </form>`);
+      const form = document.getElementById('formTransfer');
+      form.toId.selectedIndex = 1;
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const fromAcc = getAcc(fd.get('fromId')), toAcc = getAcc(fd.get('toId')), amt = parseFloat(fd.get('amount'));
+        if (fromAcc.id === toAcc.id) { showToast('Select two different accounts', 'alert-circle'); return; }
+        fromAcc.balance -= amt;
+        toAcc.balance += fromAcc.currency === toAcc.currency ? amt : toEGP(amt, fromAcc.currency) / (CURRENCY_RATES[toAcc.currency] || 1);
+        saveState(); renderAll(); closeModal(); showToast('Transfer completed');
+      });
+    }
+
+    function openAddAccountModal() {
+      openModal('Add Account', `
+        <form id="formAddAcc" class="space-y-3 text-xs">
+          <div><label class="block font-medium mb-1">Account Name</label><input name="name" required placeholder="e.g. Banque Misr, Credit Card..." class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-medium mb-1">Currency</label><select name="currency" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2"><option>EGP</option><option>USD</option><option>EUR</option><option>SAR</option></select></div>
+            <div><label class="block font-medium mb-1">Balance</label><input name="balance" type="number" step="0.01" value="0" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Add Account</button>
+        </form>`);
+      document.getElementById('formAddAcc').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.accounts.push({ id: uid('acc'), name: fd.get('name').trim(), type: 'bank', currency: fd.get('currency'), balance: parseFloat(fd.get('balance')) || 0, color: '#10b981' });
+        saveState(); renderAll(); closeModal(); showToast('Account added');
+      });
+    }
+
+    function openAddAssetModal() {
+      openModal('Add Asset', `
+        <form id="formAddAsset" class="space-y-3 text-xs">
+          <div><label class="block font-medium mb-1">Name</label><input name="name" required placeholder="e.g. 5g Gold Bar, Savings CD..." class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2" /></div>
+          <div><label class="block font-medium mb-1">Type</label><select name="kind" id="assetKindSel" class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2"><option value="gold21">21K Gold (grams)</option><option value="gold24">24K Gold (grams)</option><option value="gold18">18K Gold (grams)</option><option value="fixed">Fixed Value (EGP)</option></select></div>
+          <div><label id="assetValLabel" class="block font-medium mb-1">Grams</label><input name="val" type="number" step="0.1" min="0.1" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Add Asset</button>
+        </form>`);
+      document.getElementById('assetKindSel').addEventListener('change', e => { document.getElementById('assetValLabel').textContent = e.target.value === 'fixed' ? 'Value (EGP)' : 'Grams'; });
+      document.getElementById('formAddAsset').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target), kind = fd.get('kind'), val = parseFloat(fd.get('val')) || 0;
+        state.assets.push({ id: uid('as'), name: fd.get('name').trim(), kind, qty: kind.startsWith('gold') ? val : 1, valueEgp: kind === 'fixed' ? val : 0 });
+        saveState(); renderAll(); closeModal(); showToast('Asset added');
+      });
+    }
+
+    function openAddGoalModal() {
+      openModal('New Savings Goal', `
+        <form id="formAddGoal" class="space-y-3 text-xs">
+          <div><label class="block font-medium mb-1">Goal Name</label><input name="name" required placeholder="e.g. Travel Fund..." class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-medium mb-1">Target (EGP)</label><input name="target" type="number" min="1" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+            <div><label class="block font-medium mb-1">Saved</label><input name="saved" type="number" min="0" value="0" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Save Goal</button>
+        </form>`);
+      document.getElementById('formAddGoal').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.goals.push({ id: uid('g'), name: fd.get('name').trim(), target: parseFloat(fd.get('target')) || 1, saved: parseFloat(fd.get('saved')) || 0 });
+        saveState(); renderAll(); closeModal(); showToast('Goal added');
+      });
+    }
+
+    function openAddSubModal() {
+      openModal('Add Subscription', `
+        <form id="formAddSub" class="space-y-3 text-xs">
+          <div><label class="block font-medium mb-1">Name</label><input name="name" required placeholder="e.g. Netflix, iCloud..." class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2" /></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="block font-medium mb-1">Monthly (EGP)</label><input name="amount" type="number" min="1" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+            <div><label class="block font-medium mb-1">Billing Day</label><input name="day" type="number" min="1" max="31" value="1" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Save Subscription</button>
+        </form>`);
+      document.getElementById('formAddSub').addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.subscriptions.push({ id: uid('s'), name: fd.get('name').trim(), amount: parseFloat(fd.get('amount')) || 0, day: parseInt(fd.get('day'), 10) || 1 });
+        saveState(); renderAll(); closeModal(); showToast('Subscription added');
+      });
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      openModal(title, `
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mb-5">${escapeHtml(message)}</p>
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelConfirm" class="px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-medium">Cancel</button>
+          <button id="btnDoConfirm" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-medium">Confirm</button>
+        </div>`);
+      document.getElementById('btnCancelConfirm').addEventListener('click', closeModal);
+      document.getElementById('btnDoConfirm').addEventListener('click', () => { closeModal(); onConfirm(); });
+    }
+
+    // ==================== EVENTS ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      renderNav();
+      if (tab === 'analytics') renderAnalytics();
+      if (tab === 'wealth') renderWealth();
+      if (tab === 'ai') renderChat();
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('btnSyncBadge').addEventListener('click', () => switchTab('privacy'));
+    document.getElementById('btnThemeToggle').addEventListener('click', () => { state.darkMode = !state.darkMode; saveState(); renderAll(); });
+    document.getElementById('btnQuickAdd').addEventListener('click', openManualTxModal);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+    document.getElementById('btnStartFresh').addEventListener('click', () => {
+      openConfirmModal('Start Clean', 'This removes sample entries so you can track your real finances from zero.', () => {
+        state = createEmptyState(); saveState(); renderAll(); showToast('Ready for your real data');
+      });
+    });
+
+    // Smart Input
+    const smartInput = document.getElementById('smartInput');
+    const smartPreview = document.getElementById('smartPreview');
+    const smartPreviewBadges = document.getElementById('smartPreviewBadges');
+
+    function updateSmartPreview() {
+      const parsed = parseNaturalExpense(smartInput.value);
+      if (!parsed) { smartPreview.classList.add('hidden'); return; }
+      smartPreviewBadges.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold num">${parsed.type === 'income' ? '+' : '-'}${fmt(parsed.amount, parsed.currency)}</span>
+        <span class="px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 font-medium">${escapeHtml(parsed.merchant)}</span>
+        <span class="px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${getCat(parsed.category).name}</span>
+        <span class="px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${escapeHtml(getAcc(parsed.accountId).name)}</span>`;
+      smartPreview.classList.remove('hidden');
+    }
+
+    function submitSmartInput() {
+      const parsed = parseNaturalExpense(smartInput.value);
+      if (!parsed) { showToast('Enter an amount and item, e.g. "180 fuel cash"', 'alert-circle'); return; }
+      addTransaction(parsed);
+      smartInput.value = '';
+      smartPreview.classList.add('hidden');
+      showToast(`Logged ${fmt(parsed.amount, parsed.currency)} (${parsed.merchant})`);
+    }
+
+    smartInput.addEventListener('input', updateSmartPreview);
+    smartInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitSmartInput(); } });
+    document.getElementById('btnSmartSave').addEventListener('click', submitSmartInput);
+    document.querySelectorAll('.smart-chip').forEach(c => c.addEventListener('click', () => { smartInput.value = c.dataset.text; updateSmartPreview(); smartInput.focus(); }));
+    document.getElementById('btnOpenSmsQuick').addEventListener('click', () => switchTab('privacy'));
+
+    // Voice
+    let recognition = null, isListening = false;
+    const btnMic = document.getElementById('btnVoiceMic');
+    btnMic.addEventListener('click', () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { showToast('Voice unavailable here — type directly instead', 'info'); smartInput.focus(); return; }
+      if (isListening && recognition) { recognition.stop(); return; }
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = document.getElementById('voiceLang').value;
+        recognition.interimResults = true;
+        recognition.onstart = () => { isListening = true; btnMic.classList.add('pulse-ring', 'bg-rose-600', 'text-white'); showToast('Listening...', 'mic'); };
+        recognition.onresult = ev => { smartInput.value = Array.from(ev.results).map(r => r[0].transcript).join(' '); updateSmartPreview(); };
+        recognition.onerror = () => showToast('Mic blocked — type directly in the bar', 'info');
+        recognition.onend = () => { isListening = false; btnMic.classList.remove('pulse-ring', 'bg-rose-600', 'text-white'); };
+        recognition.start();
+      } catch { showToast('Mic unavailable — type directly', 'info'); }
+    });
+
+    ['txSearch', 'txFilterCat', 'txFilterAcc'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTransactionsList);
+      document.getElementById(id).addEventListener('change', renderTransactionsList);
+    });
+    document.getElementById('txList').addEventListener('click', e => { const b = e.target.closest('[data-del-tx]'); if (b) deleteTransaction(b.dataset.delTx); });
+
+    document.getElementById('btnEditBudgets').addEventListener('click', openEditBudgetsModal);
+    document.getElementById('btnOpenTransfer').addEventListener('click', openTransferModal);
+    document.getElementById('btnAddAccount').addEventListener('click', openAddAccountModal);
+    document.getElementById('btnAddAsset').addEventListener('click', openAddAssetModal);
+    document.getElementById('btnAddGoal').addEventListener('click', openAddGoalModal);
+    document.getElementById('btnAddSub').addEventListener('click', openAddSubModal);
+    document.getElementById('gold21PriceInput').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (Number.isFinite(v) && v > 0) { state.gold21Price = v; saveState(); renderWealth(); }
+    });
+
+    document.getElementById('accountsGrid').addEventListener('click', e => { const b = e.target.closest('[data-del-acc]'); if (b) { state.accounts = state.accounts.filter(a => a.id !== b.dataset.delAcc); saveState(); renderAll(); showToast('Account deleted'); } });
+    document.getElementById('assetsList').addEventListener('click', e => { const b = e.target.closest('[data-del-asset]'); if (b) { state.assets = state.assets.filter(a => a.id !== b.dataset.delAsset); saveState(); renderAll(); } });
+    document.getElementById('subsList').addEventListener('click', e => { const b = e.target.closest('[data-del-sub]'); if (b) { state.subscriptions = state.subscriptions.filter(s => s.id !== b.dataset.delSub); saveState(); renderAll(); } });
+    document.getElementById('goalsList').addEventListener('click', e => {
+      const del = e.target.closest('[data-del-goal]');
+      if (del) { state.goals = state.goals.filter(g => g.id !== del.dataset.delGoal); saveState(); renderAll(); return; }
+      const top = e.target.closest('[data-topup-goal]');
+      if (top) {
+        const goal = state.goals.find(g => g.id === top.dataset.topupGoal);
+        if (!goal) return;
+        openModal(`Add to ${goal.name}`, `<form id="formTopup" class="space-y-3 text-xs"><label class="block font-medium">Amount (EGP)</label><input name="amt" type="number" min="1" required class="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 num font-semibold" /><button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium">Add</button></form>`);
+        document.getElementById('formTopup').addEventListener('submit', ev => { ev.preventDefault(); goal.saved += parseFloat(new FormData(ev.target).get('amt')) || 0; saveState(); renderAll(); closeModal(); showToast('Goal updated'); });
+      }
+    });
+
+    // Chat
+    function handleChatQuestion(q) {
+      if (!q.trim()) return;
+      chatHistory.push({ role: 'user', text: q.trim() }, { role: 'bot', text: answerLocalMoneyQuestion(q) });
+      renderChat();
+    }
+    document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('chatInput'); handleChatQuestion(i.value); i.value = ''; });
+    document.querySelectorAll('.ai-chip').forEach(b => b.addEventListener('click', () => handleChatQuestion(b.dataset.q)));
+    document.getElementById('btnClearChat').addEventListener('click', () => { chatHistory = [{ role: 'bot', text: 'Chat cleared. Ask anything about your finances.' }]; renderChat(); });
+
+    // Google Sheets Sync controls
+    document.getElementById('btnSaveSheetUrl').addEventListener('click', () => {
+      const url = (document.getElementById('sheetUrlInput').value || '').trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        showToast('URL must start with https://script.google.com/', 'alert-circle');
+        return;
+      }
+      state.sheetUrl = url;
+      saveState();
+      updateSyncStatus(url ? 'Google Sheet URL saved — click Push or Pull to sync' : 'Disconnected — storing locally only');
+      showToast(url ? 'Sheet URL saved' : 'Sheet disconnected');
+    });
+    document.getElementById('btnPushSheet').addEventListener('click', pushAllToSheet);
+    document.getElementById('btnPullSheet').addEventListener('click', pullFromSheet);
+    document.getElementById('btnCopyScript').addEventListener('click', () => {
+      const text = document.getElementById('appsScriptCode').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Apps Script copied')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    });
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Apps Script copied'); } catch {}
+      document.body.removeChild(ta);
+    }
+
+    // SMS Parser
+    let parsedSmsBuffer = [];
+    document.getElementById('btnInsertSampleSms').addEventListener('click', () => {
+      document.getElementById('smsTextarea').value = [
+        'CIB: Your card ending 4821 was charged EGP 385.00 at Talabat on 13/12/2026.',
+        'Vodafone Cash: Paid EGP 160 at Starbucks. Current balance 4040 EGP.',
+        'InstaPay: Received EGP 3500 from Freelance Client.'
+      ].join('\n');
+    });
+    document.getElementById('btnParseSms').addEventListener('click', () => {
+      const lines = (document.getElementById('smsTextarea').value || '').split('\n').map(l => l.trim()).filter(Boolean);
+      parsedSmsBuffer = lines.map(parseBankSmsLine).filter(Boolean);
+      const wrap = document.getElementById('smsParsedPreview'), status = document.getElementById('smsParseStatus');
+      if (!parsedSmsBuffer.length) { wrap.classList.add('hidden'); status.textContent = 'No valid amounts found.'; return; }
+      status.textContent = `${parsedSmsBuffer.length} transactions detected`;
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = parsedSmsBuffer.map(tx => `
+        <div class="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between text-xs">
+          <div><strong>${escapeHtml(tx.merchant)}</strong> <span class="text-zinc-400">• ${getCat(tx.category).name} • ${escapeHtml(getAcc(tx.accountId).name)}</span></div>
+          <span class="font-semibold num ${tx.type === 'income' ? 'text-emerald-600' : ''}">${tx.type === 'income' ? '+' : '-'}${fmt(tx.amount, tx.currency)}</span>
+        </div>`).join('') + `<button id="btnImportParsedSms" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs mt-1">Import ${parsedSmsBuffer.length} Transactions</button>`;
+      document.getElementById('btnImportParsedSms').addEventListener('click', () => {
+        parsedSmsBuffer.forEach(tx => addTransaction(tx));
+        parsedSmsBuffer = []; document.getElementById('smsTextarea').value = ''; wrap.classList.add('hidden'); status.textContent = '';
+        showToast('Imported SMS transactions');
+      });
+    });
+
+    // Backup & Reset
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `say-minimal-backup-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('JSON backup exported');
+    });
+    document.getElementById('inputImportJson').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.accounts)) throw new Error(); state = d; saveState(); renderAll(); showToast('Backup restored'); } catch { showToast('Invalid JSON file', 'alert-circle'); } };
+      r.readAsText(f); e.target.value = '';
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const header = ['id','date','type','amount','currency','category','account','merchant','note'];
+      const rows = state.transactions.map(t => [t.id, t.date, t.type, t.amount, t.currency, t.category, getAcc(t.accountId).name, t.merchant, (t.note || '').replace(/[\r\n,]/g, ' ')]);
+      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `say-minimal-transactions-${todayISO(0)}.csv`; a.click(); URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    });
+    document.getElementById('btnClearAllData').addEventListener('click', () => {
+      openConfirmModal('Clear All Local Data', 'All local browser records will be cleared so you can start from zero.', () => { state = createEmptyState(); saveState(); renderAll(); showToast('Local data cleared'); });
+    });
+    document.getElementById('btnRestoreDemo').addEventListener('click', () => { state = createDemoState(); saveState(); renderAll(); showToast('Sample data loaded'); });
+
+    renderAll();
+  </script>
+</body>
+</html>
