@@ -4,27 +4,1443 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Say Minimal — Private Expense & Sheet Sync</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
-          }
-        }
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1QC14IR/3c0erpETMii+WFOKkjP73oq16Cp0L2GQ8X0='; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <style>/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --color-amber-500: oklch(76.9% 0.188 70.08);
+    --color-emerald-50: oklch(97.9% 0.021 166.113);
+    --color-emerald-100: oklch(95% 0.052 163.051);
+    --color-emerald-300: oklch(84.5% 0.143 164.978);
+    --color-emerald-400: oklch(76.5% 0.177 163.223);
+    --color-emerald-500: oklch(69.6% 0.17 162.48);
+    --color-emerald-600: oklch(59.6% 0.145 163.225);
+    --color-emerald-700: oklch(50.8% 0.118 165.612);
+    --color-emerald-950: oklch(26.2% 0.051 172.552);
+    --color-rose-400: oklch(71.2% 0.194 13.428);
+    --color-rose-500: oklch(64.5% 0.246 16.439);
+    --color-rose-600: oklch(58.6% 0.253 17.585);
+    --color-rose-700: oklch(51.4% 0.222 16.935);
+    --color-zinc-50: oklch(98.5% 0 none);
+    --color-zinc-100: oklch(96.7% 0.001 286.375);
+    --color-zinc-200: oklch(92% 0.004 286.32);
+    --color-zinc-300: oklch(87.1% 0.006 286.286);
+    --color-zinc-400: oklch(70.5% 0.015 286.067);
+    --color-zinc-500: oklch(55.2% 0.016 285.938);
+    --color-zinc-600: oklch(44.2% 0.017 285.786);
+    --color-zinc-700: oklch(37% 0.013 285.805);
+    --color-zinc-800: oklch(27.4% 0.006 286.033);
+    --color-zinc-900: oklch(21% 0.006 285.885);
+    --color-zinc-950: oklch(14.1% 0.005 285.823);
+    --color-black: #000;
+    --color-white: #fff;
+    --spacing: 0.25rem;
+    --container-md: 28rem;
+    --container-4xl: 56rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: calc(2.5 / 2.25);
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --tracking-tight: -0.025em;
+    --tracking-wider: 0.05em;
+    --leading-relaxed: 1.625;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --blur-xs: 4px;
+    --blur-md: 12px;
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
       }
-    };
-  </script>
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .pointer-events-none {
+    pointer-events: none;
+  }
+  .absolute {
+    position: absolute;
+  }
+  .fixed {
+    position: fixed;
+  }
+  .relative {
+    position: relative;
+  }
+  .sticky {
+    position: sticky;
+  }
+  .inset-0 {
+    inset: 0px;
+  }
+  .inset-x-0 {
+    inset-inline: 0px;
+  }
+  .top-0 {
+    top: 0px;
+  }
+  .top-1\/2 {
+    top: calc(1 / 2 * 100%);
+  }
+  .top-2 {
+    top: calc(var(--spacing) * 2);
+  }
+  .top-20 {
+    top: calc(var(--spacing) * 20);
+  }
+  .right-2 {
+    right: calc(var(--spacing) * 2);
+  }
+  .bottom-0 {
+    bottom: 0px;
+  }
+  .left-1\/2 {
+    left: calc(1 / 2 * 100%);
+  }
+  .left-3 {
+    left: calc(var(--spacing) * 3);
+  }
+  .z-30 {
+    z-index: 30;
+  }
+  .z-50 {
+    z-index: 50;
+  }
+  .mx-auto {
+    margin-inline: auto;
+  }
+  .mt-0\.5 {
+    margin-top: calc(var(--spacing) * 0.5);
+  }
+  .mt-1 {
+    margin-top: var(--spacing);
+  }
+  .mt-1\.5 {
+    margin-top: calc(var(--spacing) * 1.5);
+  }
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+  .mt-3 {
+    margin-top: calc(var(--spacing) * 3);
+  }
+  .mr-1\.5 {
+    margin-right: calc(var(--spacing) * 1.5);
+  }
+  .mb-1 {
+    margin-bottom: var(--spacing);
+  }
+  .mb-3 {
+    margin-bottom: calc(var(--spacing) * 3);
+  }
+  .mb-4 {
+    margin-bottom: calc(var(--spacing) * 4);
+  }
+  .mb-5 {
+    margin-bottom: calc(var(--spacing) * 5);
+  }
+  .block {
+    display: block;
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .hidden {
+    display: none;
+  }
+  .inline-block {
+    display: inline-block;
+  }
+  .inline-flex {
+    display: inline-flex;
+  }
+  .h-1\.5 {
+    height: calc(var(--spacing) * 1.5);
+  }
+  .h-2 {
+    height: calc(var(--spacing) * 2);
+  }
+  .h-3 {
+    height: calc(var(--spacing) * 3);
+  }
+  .h-3\.5 {
+    height: calc(var(--spacing) * 3.5);
+  }
+  .h-4 {
+    height: calc(var(--spacing) * 4);
+  }
+  .h-8 {
+    height: calc(var(--spacing) * 8);
+  }
+  .h-9 {
+    height: calc(var(--spacing) * 9);
+  }
+  .h-11 {
+    height: calc(var(--spacing) * 11);
+  }
+  .h-16 {
+    height: calc(var(--spacing) * 16);
+  }
+  .h-36 {
+    height: calc(var(--spacing) * 36);
+  }
+  .h-64 {
+    height: calc(var(--spacing) * 64);
+  }
+  .h-\[70vh\] {
+    height: 70vh;
+  }
+  .h-full {
+    height: 100%;
+  }
+  .max-h-\[75vh\] {
+    max-height: 75vh;
+  }
+  .max-h-\[500px\] {
+    max-height: 500px;
+  }
+  .min-h-\[460px\] {
+    min-height: 460px;
+  }
+  .min-h-screen {
+    min-height: 100vh;
+  }
+  .w-1\.5 {
+    width: calc(var(--spacing) * 1.5);
+  }
+  .w-2 {
+    width: calc(var(--spacing) * 2);
+  }
+  .w-3 {
+    width: calc(var(--spacing) * 3);
+  }
+  .w-3\.5 {
+    width: calc(var(--spacing) * 3.5);
+  }
+  .w-4 {
+    width: calc(var(--spacing) * 4);
+  }
+  .w-8 {
+    width: calc(var(--spacing) * 8);
+  }
+  .w-9 {
+    width: calc(var(--spacing) * 9);
+  }
+  .w-24 {
+    width: calc(var(--spacing) * 24);
+  }
+  .w-28 {
+    width: calc(var(--spacing) * 28);
+  }
+  .w-36 {
+    width: calc(var(--spacing) * 36);
+  }
+  .w-full {
+    width: 100%;
+  }
+  .max-w-4 {
+    max-width: calc(var(--spacing) * 4);
+  }
+  .max-w-4xl {
+    max-width: var(--container-4xl);
+  }
+  .max-w-\[85\%\] {
+    max-width: 85%;
+  }
+  .max-w-md {
+    max-width: var(--container-md);
+  }
+  .min-w-0 {
+    min-width: 0px;
+  }
+  .flex-1 {
+    flex: 1;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .-translate-x-1\/2 {
+    --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-translate-y-1\/2 {
+    --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .-translate-y-2 {
+    --tw-translate-y: calc(var(--spacing) * -2);
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .translate-y-0 {
+    --tw-translate-y: 0px;
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+  }
+  .cursor-pointer {
+    cursor: pointer;
+  }
+  .list-inside {
+    list-style-position: inside;
+  }
+  .list-decimal {
+    list-style-type: decimal;
+  }
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .items-end {
+    align-items: flex-end;
+  }
+  .items-start {
+    align-items: flex-start;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .justify-end {
+    justify-content: flex-end;
+  }
+  .justify-start {
+    justify-content: flex-start;
+  }
+  .gap-0\.5 {
+    gap: calc(var(--spacing) * 0.5);
+  }
+  .gap-1 {
+    gap: var(--spacing);
+  }
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  .gap-2\.5 {
+    gap: calc(var(--spacing) * 2.5);
+  }
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+  :where(.space-y-1 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
+    margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-1\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 1.5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 1.5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-2 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-2\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-3 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-3\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 3.5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 3.5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-4 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.space-y-6 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 6) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 6) * calc(1 - var(--tw-space-y-reverse)));
+  }
+  :where(.divide-y > :not(:last-child)) {
+    --tw-divide-y-reverse: 0;
+    border-bottom-style: var(--tw-border-style);
+    border-top-style: var(--tw-border-style);
+    border-top-width: calc(1px * var(--tw-divide-y-reverse));
+    border-bottom-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  }
+  :where(.divide-zinc-100 > :not(:last-child)) {
+    border-color: var(--color-zinc-100);
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
+  .overflow-x-auto {
+    overflow-x: auto;
+  }
+  .overflow-y-auto {
+    overflow-y: auto;
+  }
+  .rounded {
+    border-radius: 0.25rem;
+  }
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+  .rounded-md {
+    border-radius: var(--radius-md);
+  }
+  .rounded-xl {
+    border-radius: var(--radius-xl);
+  }
+  .rounded-t-md {
+    border-top-left-radius: var(--radius-md);
+    border-top-right-radius: var(--radius-md);
+  }
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
+  .border-zinc-100 {
+    border-color: var(--color-zinc-100);
+  }
+  .border-zinc-200 {
+    border-color: var(--color-zinc-200);
+  }
+  .border-zinc-200\/60 {
+    border-color: color-mix(in srgb, oklch(92% 0.004 286.32) 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-zinc-200) 60%, transparent);
+    }
+  }
+  .border-zinc-200\/70 {
+    border-color: color-mix(in srgb, oklch(92% 0.004 286.32) 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-zinc-200) 70%, transparent);
+    }
+  }
+  .border-zinc-200\/80 {
+    border-color: color-mix(in srgb, oklch(92% 0.004 286.32) 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-zinc-200) 80%, transparent);
+    }
+  }
+  .border-zinc-800 {
+    border-color: var(--color-zinc-800);
+  }
+  .bg-\[\#FAFAFA\] {
+    background-color: #FAFAFA;
+  }
+  .bg-\[\#FAFAFA\]\/85 {
+    background-color: color-mix(in oklab, #FAFAFA 85%, transparent);
+  }
+  .bg-amber-500 {
+    background-color: var(--color-amber-500);
+  }
+  .bg-black\/40 {
+    background-color: color-mix(in srgb, #000 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-black) 40%, transparent);
+    }
+  }
+  .bg-emerald-50 {
+    background-color: var(--color-emerald-50);
+  }
+  .bg-emerald-500 {
+    background-color: var(--color-emerald-500);
+  }
+  .bg-emerald-600 {
+    background-color: var(--color-emerald-600);
+  }
+  .bg-rose-500 {
+    background-color: var(--color-rose-500);
+  }
+  .bg-rose-600 {
+    background-color: var(--color-rose-600);
+  }
+  .bg-white {
+    background-color: var(--color-white);
+  }
+  .bg-white\/10 {
+    background-color: color-mix(in srgb, #fff 10%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+    }
+  }
+  .bg-white\/15 {
+    background-color: color-mix(in srgb, #fff 15%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 15%, transparent);
+    }
+  }
+  .bg-white\/95 {
+    background-color: color-mix(in srgb, #fff 95%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-white) 95%, transparent);
+    }
+  }
+  .bg-zinc-50 {
+    background-color: var(--color-zinc-50);
+  }
+  .bg-zinc-100 {
+    background-color: var(--color-zinc-100);
+  }
+  .bg-zinc-200\/70 {
+    background-color: color-mix(in srgb, oklch(92% 0.004 286.32) 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-zinc-200) 70%, transparent);
+    }
+  }
+  .bg-zinc-400 {
+    background-color: var(--color-zinc-400);
+  }
+  .bg-zinc-900 {
+    background-color: var(--color-zinc-900);
+  }
+  .p-1 {
+    padding: var(--spacing);
+  }
+  .p-1\.5 {
+    padding: calc(var(--spacing) * 1.5);
+  }
+  .p-2 {
+    padding: calc(var(--spacing) * 2);
+  }
+  .p-2\.5 {
+    padding: calc(var(--spacing) * 2.5);
+  }
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+  .p-3\.5 {
+    padding: calc(var(--spacing) * 3.5);
+  }
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+  .p-5 {
+    padding: calc(var(--spacing) * 5);
+  }
+  .p-6 {
+    padding: calc(var(--spacing) * 6);
+  }
+  .p-10 {
+    padding: calc(var(--spacing) * 10);
+  }
+  .px-1 {
+    padding-inline: var(--spacing);
+  }
+  .px-1\.5 {
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  .px-2\.5 {
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .px-3\.5 {
+    padding-inline: calc(var(--spacing) * 3.5);
+  }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .px-5 {
+    padding-inline: calc(var(--spacing) * 5);
+  }
+  .py-0\.5 {
+    padding-block: calc(var(--spacing) * 0.5);
+  }
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .py-2\.5 {
+    padding-block: calc(var(--spacing) * 2.5);
+  }
+  .py-3 {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .py-3\.5 {
+    padding-block: calc(var(--spacing) * 3.5);
+  }
+  .py-4 {
+    padding-block: calc(var(--spacing) * 4);
+  }
+  .pt-2 {
+    padding-top: calc(var(--spacing) * 2);
+  }
+  .pt-7 {
+    padding-top: calc(var(--spacing) * 7);
+  }
+  .pr-3 {
+    padding-right: calc(var(--spacing) * 3);
+  }
+  .pb-24 {
+    padding-bottom: calc(var(--spacing) * 24);
+  }
+  .pl-8 {
+    padding-left: calc(var(--spacing) * 8);
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-right {
+    text-align: right;
+  }
+  .text-3xl {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .text-\[9px\] {
+    font-size: 9px;
+  }
+  .text-\[10px\] {
+    font-size: 10px;
+  }
+  .text-\[11px\] {
+    font-size: 11px;
+  }
+  .leading-none {
+    --tw-leading: 1;
+    line-height: 1;
+  }
+  .leading-relaxed {
+    --tw-leading: var(--leading-relaxed);
+    line-height: var(--leading-relaxed);
+  }
+  .font-medium {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+  .font-normal {
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tracking-tight {
+    --tw-tracking: var(--tracking-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .tracking-wider {
+    --tw-tracking: var(--tracking-wider);
+    letter-spacing: var(--tracking-wider);
+  }
+  .whitespace-pre-line {
+    white-space: pre-line;
+  }
+  .text-emerald-400 {
+    color: var(--color-emerald-400);
+  }
+  .text-emerald-600 {
+    color: var(--color-emerald-600);
+  }
+  .text-emerald-700 {
+    color: var(--color-emerald-700);
+  }
+  .text-rose-600 {
+    color: var(--color-rose-600);
+  }
+  .text-white {
+    color: var(--color-white);
+  }
+  .text-zinc-100 {
+    color: var(--color-zinc-100);
+  }
+  .text-zinc-300 {
+    color: var(--color-zinc-300);
+  }
+  .text-zinc-400 {
+    color: var(--color-zinc-400);
+  }
+  .text-zinc-500 {
+    color: var(--color-zinc-500);
+  }
+  .text-zinc-600 {
+    color: var(--color-zinc-600);
+  }
+  .text-zinc-700 {
+    color: var(--color-zinc-700);
+  }
+  .text-zinc-800 {
+    color: var(--color-zinc-800);
+  }
+  .text-zinc-900 {
+    color: var(--color-zinc-900);
+  }
+  .uppercase {
+    text-transform: uppercase;
+  }
+  .not-italic {
+    font-style: normal;
+  }
+  .opacity-0 {
+    opacity: 0%;
+  }
+  .opacity-100 {
+    opacity: 100%;
+  }
+  .shadow-\[0_1px_2px_rgba\(0\,0\,0\,0\.03\)\] {
+    --tw-shadow: 0 1px 2px var(--tw-shadow-color, rgba(0,0,0,0.03));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-lg {
+    --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-xl {
+    --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-xs {
+    --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .backdrop-blur-md {
+    --tw-backdrop-blur: blur(var(--blur-md));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  }
+  .backdrop-blur-xs {
+    --tw-backdrop-blur: blur(var(--blur-xs));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
+  }
+  .transition-all {
+    transition-property: all;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-colors {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .duration-200 {
+    --tw-duration: 200ms;
+    transition-duration: 200ms;
+  }
+  .duration-300 {
+    --tw-duration: 300ms;
+    transition-duration: 300ms;
+  }
+  .duration-500 {
+    --tw-duration: 500ms;
+    transition-duration: 500ms;
+  }
+  .outline-none {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .peer-checked\:border-emerald-600:is(:where(.peer):checked ~ *) {
+    border-color: var(--color-emerald-600);
+  }
+  .peer-checked\:bg-emerald-600:is(:where(.peer):checked ~ *) {
+    background-color: var(--color-emerald-600);
+  }
+  .peer-checked\:bg-zinc-900:is(:where(.peer):checked ~ *) {
+    background-color: var(--color-zinc-900);
+  }
+  .peer-checked\:text-white:is(:where(.peer):checked ~ *) {
+    color: var(--color-white);
+  }
+  .placeholder\:text-zinc-400::placeholder {
+    color: var(--color-zinc-400);
+  }
+  .last\:border-0:last-child {
+    border-style: var(--tw-border-style);
+    border-width: 0px;
+  }
+  @media (hover: hover) {
+    .hover\:bg-emerald-100:hover {
+      background-color: var(--color-emerald-100);
+    }
+    .hover\:bg-emerald-700:hover {
+      background-color: var(--color-emerald-700);
+    }
+    .hover\:bg-rose-700:hover {
+      background-color: var(--color-rose-700);
+    }
+    .hover\:bg-white\/15:hover {
+      background-color: color-mix(in srgb, #fff 15%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-white\/15:hover {
+        background-color: color-mix(in oklab, var(--color-white) 15%, transparent);
+      }
+    }
+    .hover\:bg-white\/25:hover {
+      background-color: color-mix(in srgb, #fff 25%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-white\/25:hover {
+        background-color: color-mix(in oklab, var(--color-white) 25%, transparent);
+      }
+    }
+    .hover\:bg-zinc-50:hover {
+      background-color: var(--color-zinc-50);
+    }
+    .hover\:bg-zinc-100:hover {
+      background-color: var(--color-zinc-100);
+    }
+    .hover\:bg-zinc-200:hover {
+      background-color: var(--color-zinc-200);
+    }
+    .hover\:bg-zinc-800:hover {
+      background-color: var(--color-zinc-800);
+    }
+    .hover\:text-rose-500:hover {
+      color: var(--color-rose-500);
+    }
+    .hover\:text-zinc-900:hover {
+      color: var(--color-zinc-900);
+    }
+  }
+  .focus\:border-zinc-400:focus {
+    border-color: var(--color-zinc-400);
+  }
+  .focus\:ring-1:focus {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .focus\:ring-zinc-400:focus {
+    --tw-ring-color: var(--color-zinc-400);
+  }
+  .focus\:outline-none:focus {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+  @media (width >= 40rem) {
+    .sm\:inline {
+      display: inline;
+    }
+    .sm\:w-40 {
+      width: calc(var(--spacing) * 40);
+    }
+    .sm\:flex-none {
+      flex: none;
+    }
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sm\:flex-row {
+      flex-direction: row;
+    }
+    .sm\:items-center {
+      align-items: center;
+    }
+    .sm\:p-5 {
+      padding: calc(var(--spacing) * 5);
+    }
+    .sm\:text-2xl {
+      font-size: var(--text-2xl);
+      line-height: var(--tw-leading, var(--text-2xl--line-height));
+    }
+    .sm\:text-4xl {
+      font-size: var(--text-4xl);
+      line-height: var(--tw-leading, var(--text-4xl--line-height));
+    }
+    .sm\:text-base {
+      font-size: var(--text-base);
+      line-height: var(--tw-leading, var(--text-base--line-height));
+    }
+    .sm\:text-sm {
+      font-size: var(--text-sm);
+      line-height: var(--tw-leading, var(--text-sm--line-height));
+    }
+  }
+  @media (width >= 48rem) {
+    .md\:flex {
+      display: flex;
+    }
+    .md\:hidden {
+      display: none;
+    }
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .md\:pb-12 {
+      padding-bottom: calc(var(--spacing) * 12);
+    }
+  }
+  @media (width >= 64rem) {
+    .lg\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+    .lg\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lg\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .lg\:grid-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  :where(.dark\:divide-zinc-800\/80:where(.dark, .dark *) > :not(:last-child)) {
+    border-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-zinc-800) 80%, transparent);
+    }
+  }
+  .dark\:border-zinc-700:where(.dark, .dark *) {
+    border-color: var(--color-zinc-700);
+  }
+  .dark\:border-zinc-800:where(.dark, .dark *) {
+    border-color: var(--color-zinc-800);
+  }
+  .dark\:border-zinc-800\/70:where(.dark, .dark *) {
+    border-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-zinc-800) 70%, transparent);
+    }
+  }
+  .dark\:border-zinc-800\/80:where(.dark, .dark *) {
+    border-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-zinc-800) 80%, transparent);
+    }
+  }
+  .dark\:bg-emerald-950\/60:where(.dark, .dark *) {
+    background-color: color-mix(in srgb, oklch(26.2% 0.051 172.552) 60%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-emerald-950) 60%, transparent);
+    }
+  }
+  .dark\:bg-white:where(.dark, .dark *) {
+    background-color: var(--color-white);
+  }
+  .dark\:bg-zinc-800:where(.dark, .dark *) {
+    background-color: var(--color-zinc-800);
+  }
+  .dark\:bg-zinc-900:where(.dark, .dark *) {
+    background-color: var(--color-zinc-900);
+  }
+  .dark\:bg-zinc-950:where(.dark, .dark *) {
+    background-color: var(--color-zinc-950);
+  }
+  .dark\:bg-zinc-950\/85:where(.dark, .dark *) {
+    background-color: color-mix(in srgb, oklch(14.1% 0.005 285.823) 85%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-zinc-950) 85%, transparent);
+    }
+  }
+  .dark\:bg-zinc-950\/95:where(.dark, .dark *) {
+    background-color: color-mix(in srgb, oklch(14.1% 0.005 285.823) 95%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-zinc-950) 95%, transparent);
+    }
+  }
+  .dark\:text-emerald-300:where(.dark, .dark *) {
+    color: var(--color-emerald-300);
+  }
+  .dark\:text-emerald-400:where(.dark, .dark *) {
+    color: var(--color-emerald-400);
+  }
+  .dark\:text-emerald-600:where(.dark, .dark *) {
+    color: var(--color-emerald-600);
+  }
+  .dark\:text-rose-400:where(.dark, .dark *) {
+    color: var(--color-rose-400);
+  }
+  .dark\:text-white:where(.dark, .dark *) {
+    color: var(--color-white);
+  }
+  .dark\:text-zinc-100:where(.dark, .dark *) {
+    color: var(--color-zinc-100);
+  }
+  .dark\:text-zinc-200:where(.dark, .dark *) {
+    color: var(--color-zinc-200);
+  }
+  .dark\:text-zinc-300:where(.dark, .dark *) {
+    color: var(--color-zinc-300);
+  }
+  .dark\:text-zinc-400:where(.dark, .dark *) {
+    color: var(--color-zinc-400);
+  }
+  .dark\:text-zinc-900:where(.dark, .dark *) {
+    color: var(--color-zinc-900);
+  }
+  .dark\:peer-checked\:bg-white:where(.dark, .dark *):is(:where(.peer):checked ~ *) {
+    background-color: var(--color-white);
+  }
+  .dark\:peer-checked\:text-zinc-900:where(.dark, .dark *):is(:where(.peer):checked ~ *) {
+    color: var(--color-zinc-900);
+  }
+  @media (hover: hover) {
+    .dark\:hover\:bg-zinc-200:where(.dark, .dark *):hover {
+      background-color: var(--color-zinc-200);
+    }
+    .dark\:hover\:bg-zinc-700:where(.dark, .dark *):hover {
+      background-color: var(--color-zinc-700);
+    }
+    .dark\:hover\:bg-zinc-800:where(.dark, .dark *):hover {
+      background-color: var(--color-zinc-800);
+    }
+    .dark\:hover\:bg-zinc-800\/40:where(.dark, .dark *):hover {
+      background-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 40%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .dark\:hover\:bg-zinc-800\/40:where(.dark, .dark *):hover {
+        background-color: color-mix(in oklab, var(--color-zinc-800) 40%, transparent);
+      }
+    }
+    .dark\:hover\:bg-zinc-900:where(.dark, .dark *):hover {
+      background-color: var(--color-zinc-900);
+    }
+    .dark\:hover\:text-white:where(.dark, .dark *):hover {
+      color: var(--color-white);
+    }
+  }
+  .dark\:focus\:border-zinc-600:where(.dark, .dark *):focus {
+    border-color: var(--color-zinc-600);
+  }
+}
+@layer base {
+  button:not(:disabled), [type=button] {
+    cursor: pointer;
+  }
+}
+@property --tw-translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-translate-z {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-divide-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-translate-x: 0;
+      --tw-translate-y: 0;
+      --tw-translate-z: 0;
+      --tw-space-y-reverse: 0;
+      --tw-divide-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
+      --tw-duration: initial;
+    }
+  }
+}
+</style>
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
     }
@@ -78,19 +1494,6 @@
     </div>
   </header>
 
-  <!-- Subtle Demo Strip -->
-  <div id="demoBanner" class="hidden border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60">
-    <div class="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-      <div class="flex items-center gap-2">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-zinc-400"></i>
-        <span>Previewing sample data. Everything stays in your browser or your personal Google Sheet.</span>
-      </div>
-      <button id="btnStartFresh" class="text-xs font-medium text-zinc-900 dark:text-white underline underline-offset-4 hover:opacity-75">
-        Start clean
-      </button>
-    </div>
-  </div>
-
   <!-- Main Workspace -->
   <main class="max-w-4xl mx-auto px-4 pt-7 space-y-6">
 
@@ -125,13 +1528,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Quick Log</span>
-            <span class="text-[11px] text-zinc-400">• Speak or type naturally</span>
+            <span class="text-[11px] text-zinc-400">• Type naturally</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <select id="voiceLang" class="text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 rounded-lg px-2 py-1 font-medium outline-none">
-              <option value="en-US">EN</option>
-              <option value="ar-EG">AR</option>
-            </select>
             <button id="btnOpenSmsQuick" class="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium flex items-center gap-1 transition-colors">
               <i data-lucide="message-square-text" class="w-3 h-3"></i>
               Paste SMS
@@ -140,10 +1539,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="btnVoiceMic" type="button" title="Voice input" class="w-11 h-11 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 flex items-center justify-center shrink-0 transition-all">
-            <i data-lucide="mic" class="w-4 h-4"></i>
-          </button>
-          <input id="smartInput" type="text" placeholder='Try "180 fuel cash" or "265 Talabat CIB" or "earned 4500 freelance"' class="flex-1 h-11 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3.5 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors" />
+          <input id="smartInput" type="text" placeholder='Try "180 fuel cash" or "earned 4500 freelance"' class="flex-1 h-11 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 px-3.5 text-sm placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors" />
           <button id="btnSmartSave" type="button" class="px-4 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-medium text-sm shrink-0 transition-colors">
             Log
           </button>
@@ -155,13 +1551,6 @@
           <span class="text-zinc-400 text-[11px]">Press Enter to save</span>
         </div>
 
-        <!-- Subtle Example Chips -->
-        <div class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="180 fuel cash">180 fuel cash</button>
-          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="265 Talabat CIB">265 Talabat CIB</button>
-          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="120 Starbucks Vodafone Cash">120 Starbucks Vodafone Cash</button>
-          <button type="button" class="smart-chip shrink-0 text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white bg-zinc-100/80 dark:bg-zinc-800/60 px-2.5 py-1 rounded-full transition-colors" data-text="earned 4500 freelance InstaPay">earned 4500 freelance</button>
-        </div>
       </div>
 
       <!-- Minimal Transactions Feed -->
@@ -196,8 +1585,8 @@
             <h3 class="text-sm font-semibold">Spending by Category</h3>
             <span class="text-[11px] text-zinc-400">This month</span>
           </div>
-          <div class="relative h-64">
-            <canvas id="chartCategory"></canvas>
+          <div class="h-64 overflow-y-auto">
+            <div id="chartCategory"></div>
           </div>
         </div>
 
@@ -206,8 +1595,8 @@
             <h3 class="text-sm font-semibold">Daily Spending</h3>
             <span class="text-[11px] text-zinc-400">Last 10 days (EGP)</span>
           </div>
-          <div class="relative h-64">
-            <canvas id="chartDaily"></canvas>
+          <div class="h-64">
+            <div id="chartDaily" class="h-full flex items-end gap-1"></div>
           </div>
         </div>
       </div>
@@ -375,41 +1764,11 @@
           </summary>
           <ol class="list-decimal list-inside space-y-1.5 text-zinc-600 dark:text-zinc-400 mt-3 mb-3">
             <li>Open your Google Sheet, then go to <strong>Extensions → Apps Script</strong>.</li>
-            <li>Replace the code with the script below and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
+            <li>Replace the code with the script below (it contains your private key, so never share it) and click <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
             <li>Copy the generated <code>https://script.google.com/macros/s/.../exec</code> URL and paste it above.</li>
           </ol>
           <div class="relative">
-            <pre id="appsScriptCode" class="p-3 rounded-lg bg-zinc-900 text-zinc-100 text-[11px] overflow-x-auto leading-relaxed">function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('Transactions');
-  const rows = sheet.getDataRange().getValues();
-  const headers = rows.shift() || [];
-  const data = rows.filter(r => r[0]).map(r => {
-    const obj = {};
-    headers.forEach((h, i) => obj[h] = r[i]);
-    return obj;
-  });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, transactions: data }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const payload = JSON.parse(e.postData.contents);
-  const sheet = ss.getSheetByName('Transactions');
-  if (payload.action === 'sync_all' && Array.isArray(payload.transactions)) {
-    sheet.clearContents();
-    sheet.appendRow(['id','date','type','amount','currency','category','account','merchant','note']);
-    payload.transactions.forEach(t => {
-      sheet.appendRow([t.id, t.date, t.type, t.amount, t.currency, t.category, t.account, t.merchant, t.note]);
-    });
-  } else if (payload.transaction) {
-    const t = payload.transaction;
-    sheet.appendRow([t.id, t.date, t.type, t.amount, t.currency, t.category, t.account, t.merchant, t.note]);
-  }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-    .setMimeType(ContentService.MimeType.JSON);
-}</pre>
+            <pre id="appsScriptCode" class="p-3 rounded-lg bg-zinc-900 text-zinc-100 text-[11px] overflow-x-auto leading-relaxed"></pre>
             <button id="btnCopyScript" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white text-[11px] font-medium">Copy</button>
           </div>
         </details>
@@ -420,9 +1779,8 @@ function doPost(e) {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-semibold">Local Bank SMS Parser</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Paste one or more SMS alerts (CIB, NBE, Vodafone Cash, InstaPay) — parsed 100% on-device</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Paste one or more SMS alerts — parsed on-device; the message text is never saved</p>
           </div>
-          <button id="btnInsertSampleSms" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 font-medium">Load sample</button>
         </div>
         <textarea id="smsTextarea" rows="3" placeholder="Paste bank SMS messages here (one per line)..." class="w-full rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-xs outline-none focus:border-zinc-400"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -449,10 +1807,9 @@ function doPost(e) {
 
         <div class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-zinc-200/80 dark:border-zinc-800 space-y-3">
           <h3 class="text-sm font-semibold text-rose-600 dark:text-rose-400">Local Storage Control</h3>
-          <p class="text-xs text-zinc-400">Wipe local browser data to start fresh, or reload sample data for testing.</p>
+          <p class="text-xs text-zinc-400">Permanently delete everything this app stored in this browser, including the Sheet link and secret key.</p>
           <div class="flex flex-wrap gap-2">
             <button id="btnClearAllData" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium">Clear All Data</button>
-            <button id="btnRestoreDemo" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-xs font-medium">Load Sample</button>
           </div>
         </div>
       </div>
@@ -501,6 +1858,10 @@ function doPost(e) {
   <script>
     const STORAGE_KEY = 'say_minimal_private_v2';
 
+    // Local icons: no third-party icon library is loaded.
+    const ICONS = { 'audio-lines': '≋', plus: '＋', moon: '☾', sun: '☀', 'message-square-text': '✉', search: '⌕', sheet: '▦', 'external-link': '↗', 'cloud-upload': '⇧', 'cloud-download': '⇩', 'arrow-left-right': '⇄', home: '⌂', 'pie-chart': '◔', sparkles: '✦', landmark: '♜', x: '✕', utensils: '🍴', car: '🚗', zap: '⚡', 'shopping-bag': '🛍', 'heart-pulse': '♥', 'gamepad-2': '🎮', banknote: '💵', package: '📦', 'trash-2': '🗑', check: '✓', 'alert-circle': '⚠', info: 'ⓘ' };
+    const lucide = { createIcons() { document.querySelectorAll('i[data-lucide]').forEach(i => { i.textContent = ICONS[i.getAttribute('data-lucide')] || '•'; i.classList.add('inline-flex', 'items-center', 'justify-center', 'not-italic', 'leading-none'); }); } };
+
     const CATEGORIES = [
       { id: 'food', name: 'Food & Dining', icon: 'utensils', color: '#f97316', keywords: ['food', 'coffee', 'lunch', 'dinner', 'breakfast', 'restaurant', 'cafe', 'grocery', 'talabat', 'starbucks', 'carrefour', 'أكل', 'اكل', 'مطعم', 'طلبات', 'قهوة', 'ستاربكس', 'كارفور'] },
       { id: 'transport', name: 'Transport & Fuel', icon: 'car', color: '#3b82f6', keywords: ['fuel', 'gas', 'uber', 'careem', 'indrive', 'taxi', 'metro', 'parking', 'transport', 'car', 'بنزين', 'مواصلات', 'أوبر', 'اوبر'] },
@@ -517,62 +1878,15 @@ function doPost(e) {
     function todayISO(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
-      return d.toISOString().slice(0, 10);
-    }
-
-    function createDemoState() {
-      return {
-        isDemo: true,
-        darkMode: false,
-        sheetUrl: '',
-        sheetLink: '',
-        gold21Price: 3750,
-        accounts: [
-          { id: 'acc_cash', name: 'Cash Wallet', type: 'cash', currency: 'EGP', balance: 3450, color: '#10b981' },
-          { id: 'acc_cib', name: 'CIB Bank', type: 'bank', currency: 'EGP', balance: 28600, color: '#2563eb' },
-          { id: 'acc_vfcash', name: 'Vodafone Cash', type: 'wallet', currency: 'EGP', balance: 4200, color: '#dc2626' },
-          { id: 'acc_instapay', name: 'InstaPay (NBE)', type: 'bank', currency: 'EGP', balance: 15800, color: '#059669' },
-          { id: 'acc_usd', name: 'USD Account', type: 'bank', currency: 'USD', balance: 450, color: '#4f46e5' }
-        ],
-        transactions: [
-          { id: 't1', type: 'income', amount: 22000, currency: 'EGP', category: 'salary', accountId: 'acc_cib', merchant: 'Monthly Salary', note: 'Direct deposit', date: todayISO(-10) },
-          { id: 't2', type: 'expense', amount: 340, currency: 'EGP', category: 'food', accountId: 'acc_cib', merchant: 'Talabat', note: 'Office lunch', date: todayISO(0) },
-          { id: 't3', type: 'expense', amount: 250, currency: 'EGP', category: 'transport', accountId: 'acc_cash', merchant: 'Wataniya Fuel', note: 'Gas refill', date: todayISO(0) },
-          { id: 't4', type: 'expense', amount: 125, currency: 'EGP', category: 'food', accountId: 'acc_vfcash', merchant: 'Starbucks', note: 'Morning coffee', date: todayISO(-1) },
-          { id: 't5', type: 'expense', amount: 1450, currency: 'EGP', category: 'food', accountId: 'acc_cib', merchant: 'Carrefour', note: 'Weekly groceries', date: todayISO(-2) },
-          { id: 't6', type: 'expense', amount: 420, currency: 'EGP', category: 'bills', accountId: 'acc_instapay', merchant: 'WE Internet', note: 'Home fiber plan', date: todayISO(-3) },
-          { id: 't7', type: 'expense', amount: 185, currency: 'EGP', category: 'transport', accountId: 'acc_cib', merchant: 'Uber', note: 'Downtown ride', date: todayISO(-3) },
-          { id: 't8', type: 'expense', amount: 1200, currency: 'EGP', category: 'shopping', accountId: 'acc_cib', merchant: 'Amazon Egypt', note: 'USB-C charger & earbuds', date: todayISO(-4) },
-          { id: 't9', type: 'expense', amount: 310, currency: 'EGP', category: 'health', accountId: 'acc_cash', merchant: 'El Ezaby Pharmacy', note: 'Vitamins', date: todayISO(-5) },
-          { id: 't10', type: 'income', amount: 4500, currency: 'EGP', category: 'salary', accountId: 'acc_instapay', merchant: 'Freelance Project', note: 'UI design milestone', date: todayISO(-6) },
-          { id: 't11', type: 'expense', amount: 650, currency: 'EGP', category: 'entertainment', accountId: 'acc_cash', merchant: 'VOX Cinema', note: 'Weekend movie', date: todayISO(-7) },
-          { id: 't12', type: 'expense', amount: 290, currency: 'EGP', category: 'food', accountId: 'acc_cib', merchant: 'Talabat', note: 'Late dinner', date: todayISO(-8) }
-        ],
-        budgets: { food: 4000, transport: 1500, bills: 2500, shopping: 2000, health: 1000, entertainment: 1500, other: 1000 },
-        assets: [
-          { id: 'as1', name: '24K Gold Bullion', kind: 'gold24', qty: 10, valueEgp: 0 },
-          { id: 'as2', name: '21K Gold Coins', kind: 'gold21', qty: 8, valueEgp: 0 },
-          { id: 'as3', name: 'NBE Savings Certificate', kind: 'fixed', qty: 1, valueEgp: 100000 }
-        ],
-        goals: [
-          { id: 'g1', name: 'Emergency Fund', target: 60000, saved: 28000 },
-          { id: 'g2', name: 'New Work Laptop', target: 45000, saved: 19500 }
-        ],
-        subscriptions: [
-          { id: 's1', name: 'Netflix', amount: 165, day: 15 },
-          { id: 's2', name: 'Spotify', amount: 70, day: 5 },
-          { id: 's3', name: 'Gym Membership', amount: 850, day: 1 },
-          { id: 's4', name: 'WE Home Internet', amount: 420, day: 10 }
-        ]
-      };
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
     function createEmptyState() {
       return {
-        isDemo: false,
-        darkMode: state ? state.darkMode : false,
-        sheetUrl: state ? state.sheetUrl : '',
-        sheetLink: state ? (state.sheetLink || '') : '',
+        darkMode: false,
+        sheetUrl: '',
+        sheetLink: '',
+        sheetKey: newSecret(),
         gold21Price: 3750,
         accounts: [
           { id: 'acc_cash', name: 'Cash', type: 'cash', currency: 'EGP', balance: 0, color: '#10b981' },
@@ -586,15 +1900,63 @@ function doPost(e) {
       };
     }
 
+    function newSecret() {
+      return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Everything coming from storage, an imported file or the Sheet is untrusted.
+    const txt = (v, max = 120) => String(v ?? '').slice(0, max);
+    const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    const safeId = (v, prefix) => (/^[A-Za-z0-9_-]{1,64}$/.test(String(v)) ? String(v) : uid(prefix));
+    const safeCur = v => (['EGP', 'USD', 'EUR', 'SAR'].includes(v) ? v : 'EGP');
+    const safeCat = v => (CATEGORIES.some(c => c.id === v) ? v : 'other');
+    const safeDate = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : todayISO(0));
+    const safeColor = v => (/^#[0-9a-fA-F]{6}$/.test(String(v)) ? v : '#10b981');
+    const safeScriptUrl = v => (/^https:\/\/script\.google\.com\/(a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(v)) ? String(v) : '');
+    const safeSheetLink = v => (/^https:\/\/docs\.google\.com\/spreadsheets\//.test(String(v)) ? String(v) : '');
+    const list = v => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : []);
+
+    function cleanTx(t) {
+      const note = txt(t.note, 200);
+      return {
+        id: safeId(t.id, 'tx'),
+        date: safeDate(t.date),
+        type: t.type === 'income' ? 'income' : 'expense',
+        amount: num(t.amount),
+        currency: safeCur(t.currency),
+        category: safeCat(t.category),
+        accountId: safeId(t.accountId, 'acc'),
+        merchant: txt(t.merchant) || 'Transaction',
+        note: note.startsWith('SMS:') ? 'SMS import' : note
+      };
+    }
+
+    // Connection settings (URL, link, key) are never taken from "data": only from "keep".
+    function cleanState(data, keep) {
+      const base = createEmptyState();
+      const accounts = list(data.accounts).map(a => ({ id: safeId(a.id, 'acc'), name: txt(a.name, 60) || 'Account', type: ['cash', 'bank', 'wallet'].includes(a.type) ? a.type : 'bank', currency: safeCur(a.currency), balance: num(a.balance), color: safeColor(a.color) }));
+      return {
+        darkMode: Boolean(data.darkMode),
+        sheetUrl: safeScriptUrl(keep.sheetUrl),
+        sheetLink: safeSheetLink(keep.sheetLink),
+        sheetKey: /^[0-9a-f]{64}$/.test(keep.sheetKey) ? keep.sheetKey : base.sheetKey,
+        gold21Price: num(data.gold21Price) || 3750,
+        accounts: accounts.length ? accounts : base.accounts,
+        transactions: list(data.transactions).map(cleanTx),
+        budgets: Object.fromEntries(Object.keys(base.budgets).map(k => [k, Math.max(0, num(data.budgets?.[k] ?? base.budgets[k]))])),
+        assets: list(data.assets).map(a => ({ id: safeId(a.id, 'as'), name: txt(a.name, 60), kind: ['gold18', 'gold21', 'gold24', 'fixed'].includes(a.kind) ? a.kind : 'fixed', qty: num(a.qty), valueEgp: num(a.valueEgp) })),
+        goals: list(data.goals).map(g => ({ id: safeId(g.id, 'g'), name: txt(g.name, 60), target: num(g.target), saved: num(g.saved) })),
+        subscriptions: list(data.subscriptions).map(x => ({ id: safeId(x.id, 's'), name: txt(x.name, 60), amount: num(x.amount), day: Math.min(31, Math.max(1, Math.trunc(num(x.day)) || 1)) }))
+      };
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.transactions)) return parsed;
-        }
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        // Old sample data is discarded.
+        if (parsed && !parsed.isDemo) return cleanState(parsed, parsed);
       } catch (e) {}
-      return createDemoState();
+      return createEmptyState();
     }
 
     function saveState() {
@@ -602,9 +1964,8 @@ function doPost(e) {
     }
 
     let state = loadState();
+    saveState();
     let activeTab = 'home';
-    let chartCategoryInst = null;
-    let chartDailyInst = null;
     let chatHistory = [
       { role: 'bot', text: 'Ask me anything about your spending, budget, subscriptions, or net worth. Everything is computed locally in your browser.' }
     ];
@@ -652,79 +2013,112 @@ function doPost(e) {
       }, 2600);
     }
 
+    const APPS_SCRIPT = String.raw`const SECRET = '__SECRET__';
+const HEAD = ['id','date','type','amount','currency','category','account','merchant','note'];
+
+function doPost(e) {
+  let p;
+  try { p = JSON.parse(e.postData.contents); } catch (err) { return reply({ ok: false }); }
+  if (!p || SECRET.length !== 64 || p.key !== SECRET) return reply({ ok: false, error: 'unauthorized' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName('Transactions') || ss.insertSheet('Transactions');
+    if (sheet.getLastRow() === 0) sheet.appendRow(HEAD);
+
+    if (p.action === 'list') {
+      const tz = ss.getSpreadsheetTimeZone();
+      const rows = sheet.getDataRange().getValues().slice(1).filter(r => r[0]);
+      return reply({ ok: true, transactions: rows.map(r => Object.fromEntries(HEAD.map((h, i) =>
+        [h, r[i] instanceof Date ? Utilities.formatDate(r[i], tz, 'yyyy-MM-dd') : r[i]]))) });
+    }
+    if (p.action === 'sync_all' && Array.isArray(p.transactions)) {
+      const rows = [HEAD].concat(p.transactions.map(toRow));
+      sheet.clearContents();
+      sheet.getRange(1, 1, rows.length, HEAD.length).setValues(rows);
+      return reply({ ok: true });
+    }
+    if (p.action === 'append' && p.transaction) {
+      sheet.appendRow(toRow(p.transaction));
+      return reply({ ok: true });
+    }
+    return reply({ ok: false });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Text that looks like a formula is stored as plain text.
+function safe(v) {
+  if (typeof v === 'number') return v;
+  const s = String(v == null ? '' : v).slice(0, 200);
+  return /^[=+\-@\t\r\n]/.test(s) ? "'" + s : s;
+}
+function toRow(t) { return HEAD.map(h => safe(t[h])); }
+function reply(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
     // ==================== GOOGLE SHEETS SYNC ====================
+    async function callSheet(body) {
+      const res = await fetch(state.sheetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        credentials: 'omit',
+        body: JSON.stringify({ ...body, key: state.sheetKey })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'rejected');
+      return data;
+    }
+
+    const toRow = t => ({ ...t, account: getAcc(t.accountId).name });
+
     async function syncSingleTransactionToSheet(tx) {
       if (!state.sheetUrl) return;
       try {
-        const accName = getAcc(tx.accountId).name;
-        await fetch(state.sheetUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'append', transaction: { ...tx, account: accName } })
-        });
+        await callSheet({ action: 'append', transaction: toRow(tx) });
         updateSyncStatus('Synced latest entry to Google Sheet');
       } catch (err) {
-        updateSyncStatus('Saved locally (Sheet sync offline)');
+        updateSyncStatus('Saved locally (Sheet sync failed)');
       }
     }
 
     async function pushAllToSheet() {
-      if (!state.sheetUrl) {
-        showToast('Paste your Apps Script Web App URL first', 'alert-circle');
-        return;
-      }
-      updateSyncStatus('Pushing transactions to your Google Sheet...');
-      try {
-        const rows = state.transactions.map(t => ({ ...t, account: getAcc(t.accountId).name }));
-        await fetch(state.sheetUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'sync_all', transactions: rows })
-        });
-        updateSyncStatus(`Pushed ${rows.length} transactions to Google Sheet`);
-        showToast('Pushed to Google Sheet');
-      } catch (err) {
-        updateSyncStatus('Push failed — check your Apps Script URL and permissions');
-        showToast('Could not reach Google Sheet URL', 'alert-circle');
-      }
+      if (!state.sheetUrl) return showToast('Paste your Apps Script Web App URL first', 'alert-circle');
+      openConfirmModal('Push to Google Sheet', `This replaces everything in the Sheet with the ${state.transactions.length} transactions on this device.`, async () => {
+        try {
+          await callSheet({ action: 'sync_all', transactions: state.transactions.map(toRow) });
+          updateSyncStatus(`Pushed ${state.transactions.length} transactions to Google Sheet`);
+          showToast('Pushed to Google Sheet');
+        } catch (err) {
+          updateSyncStatus('Push failed — check the URL and that the script has your current secret key');
+          showToast('Push failed', 'alert-circle');
+        }
+      });
     }
 
     async function pullFromSheet() {
-      if (!state.sheetUrl) {
-        showToast('Paste your Apps Script Web App URL first', 'alert-circle');
-        return;
-      }
-      updateSyncStatus('Pulling transactions from your Google Sheet...');
-      try {
-        const res = await fetch(state.sheetUrl);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!data.ok || !Array.isArray(data.transactions)) throw new Error('Invalid format');
-        state.isDemo = false;
-        state.transactions = data.transactions.map(r => {
-          const acc = state.accounts.find(a => a.name.toLowerCase() === String(r.account || '').toLowerCase()) || state.accounts[0];
-          return {
-            id: String(r.id || uid('tx')),
-            date: String(r.date || todayISO(0)).slice(0, 10),
-            type: r.type === 'income' ? 'income' : 'expense',
-            amount: Number(r.amount) || 0,
-            currency: r.currency || 'EGP',
-            category: r.category || 'other',
-            accountId: acc.id,
-            merchant: String(r.merchant || 'Transaction'),
-            note: String(r.note || '')
-          };
-        });
-        saveState();
-        renderAll();
-        updateSyncStatus(`Pulled ${state.transactions.length} transactions from Google Sheet`);
-        showToast('Synced from Google Sheet');
-      } catch (err) {
-        updateSyncStatus('Pull failed — verify Web App access is set to "Anyone"');
-        showToast('Could not read from Google Sheet', 'alert-circle');
-      }
+      if (!state.sheetUrl) return showToast('Paste your Apps Script Web App URL first', 'alert-circle');
+      openConfirmModal('Pull from Google Sheet', 'This replaces the transactions on this device with the ones in the Sheet.', async () => {
+        try {
+          const data = await callSheet({ action: 'list' });
+          if (!Array.isArray(data.transactions)) throw new Error('Invalid format');
+          state.transactions = data.transactions.filter(r => r && typeof r === 'object').map(r => {
+            const acc = state.accounts.find(a => a.name.toLowerCase() === String(r.account || '').toLowerCase()) || state.accounts[0];
+            return cleanTx({ ...r, accountId: acc.id });
+          });
+          saveState();
+          renderAll();
+          updateSyncStatus(`Pulled ${state.transactions.length} transactions from Google Sheet`);
+          showToast('Synced from Google Sheet');
+        } catch (err) {
+          updateSyncStatus('Pull failed — check the URL and that the script has your current secret key');
+          showToast('Could not read from Google Sheet', 'alert-circle');
+        }
+      });
     }
 
     function updateSyncStatus(msg) {
@@ -811,7 +2205,7 @@ function doPost(e) {
 
       let merchant = '';
       const merchMatch = text.match(/(?:at|لدى|عند)\s+([A-Za-z0-9\u0600-\u06FF\s&.-]{2,32}?)(?:\s+(?:on|balance|egp|usd|\.)|$)/i);
-      if (merchMatch) merchant = merchMatch[1].trim();
+      if (merchMatch) merchant = merchMatch[1].replace(/\d{4,}/g, '').trim();
 
       let accountId = state.accounts[0]?.id || 'acc_cash';
       if (/cib/i.test(lower)) accountId = (state.accounts.find(a => /cib/i.test(a.name)) || state.accounts[0]).id;
@@ -827,7 +2221,7 @@ function doPost(e) {
         }
       }
       if (!merchant) merchant = isIncome ? 'Bank Deposit' : getCat(category).name;
-      return { type, amount, currency, category, accountId, merchant, note: `SMS: ${text.slice(0, 80)}`, date: todayISO(0) };
+      return { type, amount, currency, category, accountId, merchant, note: 'SMS import', date: todayISO(0) };
     }
 
     // ==================== MUTATIONS ====================
@@ -970,12 +2364,12 @@ function doPost(e) {
       document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
       const tIcon = document.querySelector('#btnThemeToggle i');
       if (tIcon) tIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
-      document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT.replace('__SECRET__', state.sheetKey);
       document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
       document.getElementById('sheetLinkInput').value = state.sheetLink || '';
       const openBtn = document.getElementById('btnOpenSheet');
       openBtn.classList.toggle('hidden', !state.sheetLink);
-      if (state.sheetLink) openBtn.href = state.sheetLink;
+      openBtn.href = state.sheetLink || '#';
       updateSyncStatus(state.sheetUrl ? 'Connected to your Google Sheet Web App' : 'Status: Storing locally in your browser.');
       renderNav();
       renderHome();
@@ -1117,49 +2511,27 @@ function doPost(e) {
     }
 
     function renderCharts(s) {
-      const isDark = state.darkMode;
-      const textColor = isDark ? '#a1a1aa' : '#71717a';
-      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+      const entries = Object.entries(s.byCategory).filter(([, v]) => v > 0);
+      const total = entries.reduce((a, [, v]) => a + v, 0);
+      let at = 0;
+      const stops = entries.map(([id, v]) => { const from = at; at += (v / total) * 100; return `${getCat(id).color} ${from}% ${at}%`; }).join(',');
+      document.getElementById('chartCategory').innerHTML = !entries.length
+        ? '<p class="text-xs text-zinc-400 py-4 text-center">No data</p>'
+        : `<div class="mx-auto w-36 h-36 rounded-full" style="background:conic-gradient(${stops})"></div>
+           <div class="mt-3 space-y-1">${entries.map(([id, v]) => `<div class="flex justify-between text-xs"><span><span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${getCat(id).color}"></span>${getCat(id).name}</span><span class="num">${fmt(v)}</span></div>`).join('')}</div>`;
 
-      const catEntries = Object.entries(s.byCategory).filter(([, v]) => v > 0);
-      const ctx1 = document.getElementById('chartCategory');
-      if (chartCategoryInst) chartCategoryInst.destroy();
-      chartCategoryInst = new Chart(ctx1, {
-        type: 'doughnut',
-        data: {
-          labels: catEntries.length ? catEntries.map(([id]) => getCat(id).name) : ['No data'],
-          datasets: [{
-            data: catEntries.length ? catEntries.map(([, v]) => Math.round(v)) : [1],
-            backgroundColor: catEntries.length ? catEntries.map(([id]) => getCat(id).color) : ['#e4e4e7'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false, cutout: '72%',
-          plugins: { legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Inter', size: 11 }, boxWidth: 8, usePointStyle: true } } }
-        }
-      });
-
-      const days = [], vals = [];
+      const days = [];
       for (let i = 9; i >= 0; i--) {
-        const dStr = todayISO(-i);
-        days.push(dStr.slice(5));
-        vals.push(Math.round(state.transactions.filter(t => t.type === 'expense' && t.date === dStr).reduce((acc, t) => acc + toEGP(t.amount, t.currency), 0)));
+        const d = todayISO(-i);
+        days.push([d.slice(5), Math.round(state.transactions.filter(t => t.type === 'expense' && t.date === d).reduce((a, t) => a + toEGP(t.amount, t.currency), 0))]);
       }
-      const ctx2 = document.getElementById('chartDaily');
-      if (chartDailyInst) chartDailyInst.destroy();
-      chartDailyInst = new Chart(ctx2, {
-        type: 'bar',
-        data: { labels: days, datasets: [{ data: vals, backgroundColor: isDark ? '#ffffff' : '#18181b', borderRadius: 6, barThickness: 16 }] },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
-            y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
-          }
-        }
-      });
+      const max = Math.max(1, ...days.map(d => d[1]));
+      document.getElementById('chartDaily').innerHTML = days.map(([label, v]) => `
+        <div class="flex-1 h-full flex flex-col justify-end items-center gap-1" title="${label}: ${fmt(v)}">
+          <span class="text-[9px] text-zinc-400 num">${v || ''}</span>
+          <div class="w-full max-w-4 rounded-t-md bg-zinc-900 dark:bg-white" style="height:${(v / max) * 80}%"></div>
+          <span class="text-[9px] text-zinc-400 num">${label}</span>
+        </div>`).join('');
     }
 
     function renderWealth() {
@@ -1421,12 +2793,6 @@ function doPost(e) {
     document.getElementById('modalClose').addEventListener('click', closeModal);
     document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
 
-    document.getElementById('btnStartFresh').addEventListener('click', () => {
-      openConfirmModal('Start Clean', 'This removes sample entries so you can track your real finances from zero.', () => {
-        state = createEmptyState(); saveState(); renderAll(); showToast('Ready for your real data');
-      });
-    });
-
     // Smart Input
     const smartInput = document.getElementById('smartInput');
     const smartPreview = document.getElementById('smartPreview');
@@ -1455,27 +2821,7 @@ function doPost(e) {
     smartInput.addEventListener('input', updateSmartPreview);
     smartInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitSmartInput(); } });
     document.getElementById('btnSmartSave').addEventListener('click', submitSmartInput);
-    document.querySelectorAll('.smart-chip').forEach(c => c.addEventListener('click', () => { smartInput.value = c.dataset.text; updateSmartPreview(); smartInput.focus(); }));
     document.getElementById('btnOpenSmsQuick').addEventListener('click', () => switchTab('privacy'));
-
-    // Voice
-    let recognition = null, isListening = false;
-    const btnMic = document.getElementById('btnVoiceMic');
-    btnMic.addEventListener('click', () => {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { showToast('Voice unavailable here — type directly instead', 'info'); smartInput.focus(); return; }
-      if (isListening && recognition) { recognition.stop(); return; }
-      try {
-        recognition = new SpeechRec();
-        recognition.lang = document.getElementById('voiceLang').value;
-        recognition.interimResults = true;
-        recognition.onstart = () => { isListening = true; btnMic.classList.add('pulse-ring', 'bg-rose-600', 'text-white'); showToast('Listening...', 'mic'); };
-        recognition.onresult = ev => { smartInput.value = Array.from(ev.results).map(r => r[0].transcript).join(' '); updateSmartPreview(); };
-        recognition.onerror = () => showToast('Mic blocked — type directly in the bar', 'info');
-        recognition.onend = () => { isListening = false; btnMic.classList.remove('pulse-ring', 'bg-rose-600', 'text-white'); };
-        recognition.start();
-      } catch { showToast('Mic unavailable — type directly', 'info'); }
-    });
 
     ['txSearch', 'txFilterCat', 'txFilterAcc'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTransactionsList);
@@ -1522,8 +2868,8 @@ function doPost(e) {
     // Google Sheets Sync controls
     document.getElementById('btnSaveSheetUrl').addEventListener('click', () => {
       const url = (document.getElementById('sheetUrlInput').value || '').trim();
-      if (url && !url.startsWith('https://script.google.com/')) {
-        showToast('URL must start with https://script.google.com/', 'alert-circle');
+      if (url && !safeScriptUrl(url)) {
+        showToast('Use the https://script.google.com/.../exec URL', 'alert-circle');
         return;
       }
       const link = (document.getElementById('sheetLinkInput').value || '').trim();
@@ -1555,13 +2901,6 @@ function doPost(e) {
 
     // SMS Parser
     let parsedSmsBuffer = [];
-    document.getElementById('btnInsertSampleSms').addEventListener('click', () => {
-      document.getElementById('smsTextarea').value = [
-        'CIB: Your card ending 4821 was charged EGP 385.00 at Talabat on 13/12/2026.',
-        'Vodafone Cash: Paid EGP 160 at Starbucks. Current balance 4040 EGP.',
-        'InstaPay: Received EGP 3500 from Freelance Client.'
-      ].join('\n');
-    });
     document.getElementById('btnParseSms').addEventListener('click', () => {
       const lines = (document.getElementById('smsTextarea').value || '').split('\n').map(l => l.trim()).filter(Boolean);
       parsedSmsBuffer = lines.map(parseBankSmsLine).filter(Boolean);
@@ -1583,7 +2922,7 @@ function doPost(e) {
 
     // Backup & Reset
     document.getElementById('btnExportJson').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ ...state, sheetUrl: undefined, sheetLink: undefined, sheetKey: undefined }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = `say-minimal-backup-${todayISO(0)}.json`; a.click(); URL.revokeObjectURL(url);
       showToast('JSON backup exported');
@@ -1591,23 +2930,21 @@ function doPost(e) {
     document.getElementById('inputImportJson').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.accounts)) throw new Error(); state = d; saveState(); renderAll(); showToast('Backup restored'); } catch { showToast('Invalid JSON file', 'alert-circle'); } };
+      r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.accounts) || !Array.isArray(d.transactions)) throw new Error(); state = cleanState(d, state); saveState(); renderAll(); showToast('Backup restored'); } catch { showToast('Invalid JSON file', 'alert-circle'); } };
       r.readAsText(f); e.target.value = '';
     });
     document.getElementById('btnExportCsv').addEventListener('click', () => {
       const header = ['id','date','type','amount','currency','category','account','merchant','note'];
       const rows = state.transactions.map(t => [t.id, t.date, t.type, t.amount, t.currency, t.category, getAcc(t.accountId).name, t.merchant, (t.note || '').replace(/[\r\n,]/g, ' ')]);
-      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/^(?=[=+\-@\t\r\n])/, typeof v === 'number' ? '' : "'").replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = `say-minimal-transactions-${todayISO(0)}.csv`; a.click(); URL.revokeObjectURL(url);
       showToast('CSV exported');
     });
     document.getElementById('btnClearAllData').addEventListener('click', () => {
-      openConfirmModal('Clear All Local Data', 'All local browser records will be cleared so you can start from zero.', () => { state = createEmptyState(); saveState(); renderAll(); showToast('Local data cleared'); });
+      openConfirmModal('Clear All Local Data', 'All records, the Sheet link and the secret key will be deleted from this browser. This does not delete anything in your Google Sheet.', () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} state = createEmptyState(); chatHistory = []; smartInput.value = ''; renderAll(); showToast('Local data cleared'); });
     });
-    document.getElementById('btnRestoreDemo').addEventListener('click', () => { state = createDemoState(); saveState(); renderAll(); showToast('Sample data loaded'); });
-
     renderAll();
   </script>
 </body>
